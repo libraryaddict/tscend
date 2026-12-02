@@ -18,6 +18,7 @@ import {
 import { is_boris } from "../../paths/2012/avatar_of_boris";
 import { auto_log_debug } from "../../utils/auto_log";
 import { auto_have_skill, auto_is_valid } from "../../utils/auto_util";
+import { maximizer } from "../../utils/maximizer";
 
 export function haveAprilShowerShield(): boolean {
   const shield: Item = $item`April Shower Thoughts shield`;
@@ -78,6 +79,14 @@ export function canNorthernExplosionFE(): boolean {
   if (
     currentRound() > 0 &&
     equippedAmount($item`April Shower Thoughts shield`) === 0
+  ) {
+    return false;
+  }
+  const offhand: Item = maximizer.pending($slot`off-hand`);
+  if (
+    currentRound() === 0 &&
+    offhand !== $item.none &&
+    offhand !== $item`April Shower Thoughts shield`
   ) {
     return false;
   }

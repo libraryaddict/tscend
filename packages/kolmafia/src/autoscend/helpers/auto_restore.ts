@@ -2013,7 +2013,7 @@ export function acquireMP(
   buffMaintain$2($effect`Tingly Tongue`);
   buffMaintain$2($effect`Tingling Insides`);
   buffMaintain$2($effect`Wisdom of the Autumn Years`);
-  if (AprilShower.equipAprilShieldBuff() && !get("_aprilShowerSimmer")) {
+  if (!get("_aprilShowerSimmer") && AprilShower.equipAprilShieldBuff()) {
     //Free mp regen on the first cast of the day with the April Shower Thoughts Shield equipped
     buffMaintain$2($effect`Simmering`);
   }

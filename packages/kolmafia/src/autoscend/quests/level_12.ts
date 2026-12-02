@@ -197,6 +197,7 @@ import {
 } from "../utils/auto_log";
 import {
   adjustForReplaceIfPossible,
+  adjustForYellowRayIfPossible,
   auto_combatModCap,
   auto_dayIsEnding,
   auto_forceNextCombat$1,
@@ -866,6 +867,7 @@ function L12_preOutfitDo(): boolean {
     auto_log_info(
       `Trying to summon a ${summonTarget}, which we will yellow ray for war outfit.`,
     );
+    adjustForYellowRayIfPossible(summonTarget);
     return summonMonster(summonTarget);
   }
 

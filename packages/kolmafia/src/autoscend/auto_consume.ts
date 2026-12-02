@@ -1407,6 +1407,8 @@ function loadConsumables(
 
     const value_allowed: boolean =
       auto_mallPrice(it) < auto_getConsumablePriceLimit() ||
+      // Everything in inventory while in ronin came from this run or a pull
+      (!canInteract() && itemAmount(it) > 0) ||
       ($items`blueberry muffin, bran muffin, chocolate chip muffin`.includes(
         it,
       ) &&

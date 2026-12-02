@@ -457,7 +457,10 @@ function LX_unlockManorSecondFloorDo(): boolean {
     }
   }
 
-  Eagle.getCitizenZone($location`The Haunted Library`, false); //since want to adventure in the Haunted Library anyway
+  //since want to adventure in the Haunted Library anyway
+  if (Eagle.getCitizenZone($location`The Haunted Library`, false)) {
+    return true;
+  }
   return autoAdv($location`The Haunted Library`);
 }
 

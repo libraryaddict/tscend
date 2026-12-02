@@ -417,9 +417,11 @@ function L11_shenCopperheadDo(): boolean {
     if (handleFamiliar$1($familiar`Red-Nosed Snapper`)) {
       Snapper.changeSnapperPhylum($phylum`dude`);
     }
-    // monster level increases zone damage
-    maximizer.weight($modifier`Monster Level`, -10);
-    uneffect($effect`Ur-Kel's Aria of Annoyance`);
+    // Each fight here starts with 8-10 + ML damage from the hail of bullets, unless the gong is loose
+    if (get("copperheadClubHazard") !== "gong") {
+      maximizer.weight($modifier`Monster Level`, -1);
+      uneffect($effect`Ur-Kel's Aria of Annoyance`);
+    }
     if (autoAdv($location`The Copperhead Club`)) {
       if (get("lastEncounter").includes("Shen Copperhead, ")) {
         set("tscend_lastShenTurn", $location`The Copperhead Club`.turnsSpent);

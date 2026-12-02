@@ -122,7 +122,7 @@ import { L7_override } from "./level_07";
 export function needOre(): boolean {
   // Determines if we need ore for the trapper or not.
 
-  if (internalQuestStatus("questL08Trapper") > 2) {
+  if (internalQuestStatus("questL08Trapper") > 1) {
     return false;
   }
   const oreGoal: Item = get("trapperOre");
@@ -871,7 +871,10 @@ function L8_trapperNinjaLairDo(): boolean {
     CrownOfEd.adjustEdHat("myst");
   }
 
-  Eagle.getCitizenZone($location`Lair of the Ninja Snowmen`, false); //since we want to adventure in the Lair anyway
+  //since we want to adventure in the Lair anyway
+  if (Eagle.getCitizenZone($location`Lair of the Ninja Snowmen`, false)) {
+    return true;
+  }
 
   if (autoAdv($location`Lair of the Ninja Snowmen`)) {
     return true;

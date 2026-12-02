@@ -642,9 +642,12 @@ function L10_holeInTheSkyUnlockDo(): boolean {
     set("tscend_holeinthesky", false);
     return false;
   }
-  LX_buyStarKeyParts();
   const day: number = get("shenInitiationDay");
   const shenLocs: Location[] = L11_Shen.shenSnakeLocations(day, 0);
+  if (!shenLocs.includes($location`The Hole in the Sky`)) {
+    // If Shen sends us to the Hole in the Sky, LX_getStarKey buys whatever its drops leave missing
+    LX_buyStarKeyParts();
+  }
   if (!needStarKey() && !shenLocs.includes($location`The Hole in the Sky`)) {
     // we force tscend_holeinthesky to true in L11_shenCopperhead() as Ed if Shen sends us to the Hole in the Sky
     // as otherwise the zone isn't required at all for Ed.

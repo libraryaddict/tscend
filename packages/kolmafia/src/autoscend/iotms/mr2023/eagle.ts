@@ -274,6 +274,7 @@ export function getCitizenZone(loc: Location, inCombat: boolean): boolean {
         );
         return false;
       }
+      return true;
     }
   } else {
     handleTracker({
