@@ -18489,9 +18489,8 @@ function castleTopFloorChoiceHandler(choice) {
 function L10_holeInTheSkyUnlockDo() {
   if ((0, import_kolmafia134.itemAmount)($item`steam-powered model rocketship`) > 0)
     return set3("tscend_holeinthesky", !1), !1;
-  LX_buyStarKeyParts();
   var day = get4("shenInitiationDay"), shenLocs = shen_exports.shenSnakeLocations(day, 0);
-  if (!needStarKey() && !shenLocs.includes($location`The Hole in the Sky`))
+  if (shenLocs.includes($location`The Hole in the Sky`) || LX_buyStarKeyParts(), !needStarKey() && !shenLocs.includes($location`The Hole in the Sky`))
     return set3("tscend_holeinthesky", !1), !1;
   if (shen_exports.shenShouldDelayZone(
     $location`The Castle in the Clouds in the Sky (Top Floor)`
@@ -25038,7 +25037,7 @@ function L12_preOutfitDo() {
     var summonTarget = $monster`War Hippy Spy`;
     return get4("tscend_hippyInstead", !1) || (summonTarget = $monster`Orcish Frat Boy Spy`), auto_log_info(
       `Trying to summon a ${summonTarget}, which we will yellow ray for war outfit.`
-    ), summonMonster(summonTarget);
+    ), adjustForYellowRayIfPossible(summonTarget), summonMonster(summonTarget);
   }
   in_gnoob() && auto_have_familiar($familiar`Robortender`) && !(0, import_kolmafia161.haveSkill)($skill`Ink Gland`) && (0, import_kolmafia161.itemAmount)($item`shot of granola liqueur`) === 0 && handleFamiliar$1($familiar`Robortender`);
   var adventure_status;
@@ -27518,7 +27517,7 @@ function edUnderworldChoiceHandler(choice) {
 
 // packages/kolmafia/src/autoscend/quests/level_08.ts
 function needOre() {
-  if (internalQuestStatus("questL08Trapper") > 2)
+  if (internalQuestStatus("questL08Trapper") > 1)
     return !1;
   var oreGoal = get4("trapperOre");
   return !((0, import_kolmafia166.itemAmount)(oreGoal) >= 3 || (0, import_kolmafia166.itemAmount)($item`asbestos ore`) >= 3 && (0, import_kolmafia166.itemAmount)($item`linoleum ore`) >= 3 && (0, import_kolmafia166.itemAmount)($item`chrome ore`) >= 3);
@@ -27806,7 +27805,7 @@ function L8_trapperNinjaLairDo() {
   ), set3("tscend_l8_extremeInstead", !0), !0) : (auto_log_warning(
     `Something is keeping us from getting a suitable combat rate for ninja snowman assassin. we can only reach: ${(0, import_kolmafia166.numericModifier)($modifier`Combat Rate`)}. Will delay and try again later`,
     "red"
-  ), !1) : (isActuallyEd() && !elementalPlanes_exports.elementalPlanes_access($element`spooky`) && crownOfEd_exports.adjustEdHat("myst"), eagle_exports.getCitizenZone($location`Lair of the Ninja Snowmen`, !1), autoAdv($location`Lair of the Ninja Snowmen`) ? !0 : (auto_log_warning(
+  ), !1) : (isActuallyEd() && !elementalPlanes_exports.elementalPlanes_access($element`spooky`) && crownOfEd_exports.adjustEdHat("myst"), eagle_exports.getCitizenZone($location`Lair of the Ninja Snowmen`, !1) || autoAdv($location`Lair of the Ninja Snowmen`) ? !0 : (auto_log_warning(
     "Mysteriously failed to adventure in [Lair of the Ninja Snowmen]",
     "red"
   ), !1));
@@ -33367,7 +33366,7 @@ function acquireMP(goal) {
     if ((0, import_kolmafia179.myMp)() >= goal)
       return !0;
   }
-  if (buffMaintain$2($effect`The Odour of Magick`), buffMaintain$2($effect`Using Protection`), buffMaintain$2($effect`Tingly Tongue`), buffMaintain$2($effect`Tingling Insides`), buffMaintain$2($effect`Wisdom of the Autumn Years`), aprilShower_exports.equipAprilShieldBuff() && !get4("_aprilShowerSimmer") && buffMaintain$2($effect`Simmering`), (0, import_kolmafia179.myMaxmp)() - (0, import_kolmafia179.myMp)() > 300 && (kramco_exports.sausageBlocked() || ((0, import_kolmafia179.itemAmount)($item`magical sausage`) < 1 && get4("_sausagesMade") < 23 && kramco_exports.sausageGrind(1), kramco_exports.sausageEatEmUp(1), goal = Math.min(goal, (0, import_kolmafia179.myMaxmp)()))), (0, import_kolmafia179.myClass)() === $class`Sauceror`) {
+  if (buffMaintain$2($effect`The Odour of Magick`), buffMaintain$2($effect`Using Protection`), buffMaintain$2($effect`Tingly Tongue`), buffMaintain$2($effect`Tingling Insides`), buffMaintain$2($effect`Wisdom of the Autumn Years`), !get4("_aprilShowerSimmer") && aprilShower_exports.equipAprilShieldBuff() && buffMaintain$2($effect`Simmering`), (0, import_kolmafia179.myMaxmp)() - (0, import_kolmafia179.myMp)() > 300 && (kramco_exports.sausageBlocked() || ((0, import_kolmafia179.itemAmount)($item`magical sausage`) < 1 && get4("_sausagesMade") < 23 && kramco_exports.sausageGrind(1), kramco_exports.sausageEatEmUp(1), goal = Math.min(goal, (0, import_kolmafia179.myMaxmp)()))), (0, import_kolmafia179.myClass)() === $class`Sauceror`) {
     var MPtoRestore = goal - (0, import_kolmafia179.myMp)(), casts = Math.ceil((0, import_kolmafia179.toFloat)(MPtoRestore) / 15);
     if (casts = Math.min(casts, (0, import_kolmafia179.mySoulsauce)() / 5), casts > 0) {
       var excessMP = (0, import_kolmafia179.myMp)() + 15 * casts - (0, import_kolmafia179.myMaxmp)();
@@ -36029,7 +36028,7 @@ function LX_unlockManorSecondFloorDo() {
     $monster`writing desk`
   ) ?? 0) < 100 && handleFamiliar$1($familiar`Nosy Nose`), get4("writingDesksDefeated") <= 3 && canSniff($monster`writing desk`, $location`The Haunted Library`) && cartography_exports.mapTheMonsters() && auto_log_info(
     "Attemping to use Map the Monsters to olfact a writing desk."
-  ), eagle_exports.getCitizenZone($location`The Haunted Library`, !1), autoAdv($location`The Haunted Library`)) : !1;
+  ), eagle_exports.getCitizenZone($location`The Haunted Library`, !1) ? !0 : autoAdv($location`The Haunted Library`)) : !1;
 }
 var LX_unlockManorSecondFloorTask = registerQuestTask({
   name: "LX_unlockManorSecondFloor",
@@ -40703,7 +40702,7 @@ function loadConsumables(_type, actions) {
   var potentialTurnGain = /* @__PURE__ */ new Map();
   for (var _it8 of $items.all())
     if (!(_it8.fullness !== 0 && _it8.inebriety !== 0 || organCost(_it8) <= 0) && !(blacklist.includes(_it8) || !auto_is_valid(_it8)) && canConsume$1(_it8)) {
-      var value_allowed = auto_mallPrice(_it8) < auto_getConsumablePriceLimit() || $items`blueberry muffin, bran muffin, chocolate chip muffin`.includes(
+      var value_allowed = auto_mallPrice(_it8) < auto_getConsumablePriceLimit() || !(0, import_kolmafia218.canInteract)() && (0, import_kolmafia218.itemAmount)(_it8) > 0 || $items`blueberry muffin, bran muffin, chocolate chip muffin`.includes(
         _it8
       ) && (0, import_kolmafia218.itemAmount)(_it8) > 0 && (0, import_kolmafia218.myPath)() !== $path`Grey You`;
       if (value_allowed && !((_it8 === $item`astral pilsner` || _it8 === $item`Cold One` || _it8 === $item`astral hot dog`) && (0, import_kolmafia218.myLevel)() < 11) && !(_it8 === $item`spaghetti breakfast` && ((0, import_kolmafia218.myLevel)() < 11 || (0, import_kolmafia218.myFullness)() > 0 || get4("_spaghettiBreakfastEaten"))) && !(_it8 === $item`Pizza of Legend` && get4("pizzaOfLegendEaten")) && !(_it8 === $item`Calzone of Legend` && get4("calzoneOfLegendEaten")) && !(_it8 === $item`Deep Dish of Legend` && get4("deepDishOfLegendEaten"))) {
@@ -43577,7 +43576,7 @@ function L11_shenCopperheadDo() {
       ) + 1;
       set3("choiceAdventure855", behindtheStacheOption);
     }
-    return handleFamiliar$1($familiar`Red-Nosed Snapper`) && snapper_exports.changeSnapperPhylum($phylum`dude`), maximizer.weight($modifier`Monster Level`, -10), uneffect2($effect`Ur-Kel's Aria of Annoyance`), autoAdv($location`The Copperhead Club`) ? (get4("lastEncounter").includes("Shen Copperhead, ") && set3("tscend_lastShenTurn", $location`The Copperhead Club`.turnsSpent), !0) : !1;
+    return handleFamiliar$1($familiar`Red-Nosed Snapper`) && snapper_exports.changeSnapperPhylum($phylum`dude`), get4("copperheadClubHazard") !== "gong" && (maximizer.weight($modifier`Monster Level`, -1), uneffect2($effect`Ur-Kel's Aria of Annoyance`)), autoAdv($location`The Copperhead Club`) ? (get4("lastEncounter").includes("Shen Copperhead, ") && set3("tscend_lastShenTurn", $location`The Copperhead Club`.turnsSpent), !0) : !1;
   }
   return zoneUnavailable || internalQuestStatus("questL11Shen") < 8 && auto_abort(
     `Shen should be done with but tracking is not complete! Status: ${get4("questL11Shen")}`
@@ -49274,9 +49273,9 @@ function getCitizenZone(loc, inCombat) {
     event: "Citizen of a Zone",
     location: (0, import_kolmafia317.myLocation)(),
     detail: goal
-  }), !0) : (haveEagle() && handleFamiliar$1(eagle) && (wantToFreeRun() && set3("tscend_forceFreeRun", !0), !autoAdv(loc)) && auto_log_debug(
+  }), !0) : haveEagle() && handleFamiliar$1(eagle) ? (wantToFreeRun() && set3("tscend_forceFreeRun", !0), autoAdv(loc) ? !0 : (auto_log_debug(
     `Attempted to get citizen of a zone buff for ${goal} goal however we failed.`
-  ), !1);
+  ), !1)) : !1;
 }
 function getCitizenZone$1(goal) {
   if (!haveEagle()) return !1;
@@ -50162,7 +50161,10 @@ function unequipAprilShieldBuff() {
   return (0, import_kolmafia334.haveEquipped)($item`April Shower Thoughts shield`) ? autoForceEquip($slot`off-hand`, $item.none, !0) : !0;
 }
 function canNorthernExplosionFE() {
-  return !(!haveAprilShowerShield() || !auto_have_skill($skill`Northern Explosion`) || get4("_aprilShowerNorthernExplosion") || (0, import_kolmafia334.currentRound)() > 0 && (0, import_kolmafia334.equippedAmount)($item`April Shower Thoughts shield`) === 0);
+  if (!haveAprilShowerShield() || !auto_have_skill($skill`Northern Explosion`) || get4("_aprilShowerNorthernExplosion") || (0, import_kolmafia334.currentRound)() > 0 && (0, import_kolmafia334.equippedAmount)($item`April Shower Thoughts shield`) === 0)
+    return !1;
+  var offhand = maximizer.pending($slot`off-hand`);
+  return !((0, import_kolmafia334.currentRound)() === 0 && offhand !== $item.none && offhand !== $item`April Shower Thoughts shield`);
 }
 
 // packages/kolmafia/src/autoscend/iotms/mr2025/bcz.ts
