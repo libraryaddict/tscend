@@ -169,7 +169,7 @@ export function LX_unlockHauntedBilliardsRoom(
       resGoals,
       $location`The Haunted Kitchen`,
       true,
-      false,
+      true,
       true,
     );
     delayKitchen =
