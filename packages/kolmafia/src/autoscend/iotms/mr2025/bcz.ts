@@ -211,12 +211,12 @@ function auto_getMinOffstatDelevel(statComparedAgainst: number): number {
   const diff = get("tscend_burndownStatsProgressionDiff", "75%");
 
   const match = diff.match(/^([\d.]+)(%?)$/);
-  const amount: number = match !== null ? parseFloat(match[1]) : 0.75;
-  const perc = match !== null ? match[1] === "%" : true;
+  const amount: number = match !== null ? parseFloat(match[1]) : 75;
+  const perc = match !== null ? match[2] === "%" : true;
 
   const newLimit = perc
-    ? statComparedAgainst - statComparedAgainst * amount
-    : statComparedAgainst - amount;
+    ? statComparedAgainst - (statComparedAgainst * amount) / 100
+    : amount;
 
   return Math.max(1, Math.ceil(newLimit));
 }
