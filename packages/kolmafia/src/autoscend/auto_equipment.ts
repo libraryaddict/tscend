@@ -830,6 +830,18 @@ export function addBonusToMaximize(
   }
 }
 
+// Reduces all "Everything Looks XXX" by 20%
+export function wearBlackSunglasses(): void {
+  if (
+    !possessEquipment($item`black sunglasses`) ||
+    maximizer.has($item`black sunglasses`)
+  ) {
+    return;
+  }
+
+  addBonusToMaximize($item`black sunglasses`, 200);
+}
+
 function finalizeMaximize(speculative: boolean = false): void {
   if (
     Stillsuit.hasStillSuit() &&
@@ -1743,6 +1755,7 @@ export function auto_equipFreekill(): void {
       "We don't have ELR so let's hit a bullseye. Equipping Everful Dart holster.",
     );
     addBonusToMaximize($item`Everfull Dart Holster`, 400, true);
+    wearBlackSunglasses();
   } else if (chestXrayAvailable && maximizer.slotAvailable($slot`acc3`)) {
     auto_log_info(
       "We still have Chest X-Rays available. Equipping Lil' Doctor bag.",

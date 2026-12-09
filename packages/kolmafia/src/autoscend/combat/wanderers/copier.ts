@@ -41,6 +41,7 @@ import {
   addBonusToMaximize,
   autoEquip,
   possessEquipment,
+  wearBlackSunglasses,
 } from "../../auto_equipment";
 import {
   solveDelayZone,
@@ -287,6 +288,7 @@ export function adjustForCopyIfPossible(
   bankTracesForChain(target);
 
   if (copier === $skill`Blow the Purple Candle!`) {
+    wearBlackSunglasses();
     return autoEquip($item`Roman Candelabra`);
   }
   return true;

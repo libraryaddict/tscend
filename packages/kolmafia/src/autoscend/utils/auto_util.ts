@@ -239,6 +239,7 @@ import {
   ensureSealClubs,
   possessEquipment,
   possessOutfit,
+  wearBlackSunglasses,
 } from "../auto_equipment";
 import { isAboutToPowerlevel } from "../auto_powerlevel";
 import { providePlusCombat, providePlusNonCombat$3 } from "../auto_providers";
@@ -1462,6 +1463,7 @@ export function freeRunCombatAction(
     if (SpringShoes.haveSpringShoes() && auto_is_valid$2($skill`Spring Away`)) {
       if (!inCombat) {
         autoEquip($item`spring shoes`);
+        wearBlackSunglasses();
         return $skill`Spring Away`;
       } else {
         if (auto_canUse($skill`Spring Away`)) {
@@ -1473,6 +1475,7 @@ export function freeRunCombatAction(
     if (Roman.haveRoman() && auto_is_valid$2($skill`Blow the Green Candle!`)) {
       if (!inCombat) {
         autoEquip($item`Roman Candelabra`);
+        wearBlackSunglasses();
         return $skill`Blow the Green Candle!`;
       } else {
         if (auto_canUse($skill`Blow the Green Candle!`)) {
@@ -1483,6 +1486,9 @@ export function freeRunCombatAction(
 
     for (const it of $items`green smoke bomb, tattered scrap of paper, GOTO`) {
       if (canUse$3(it) && itemAmount(it) > 0) {
+        if (!inCombat) {
+          wearBlackSunglasses();
+        }
         return useItem(it, inCombat);
       }
     }
@@ -1678,6 +1684,14 @@ export function adjustForFreeRunIfPossible(
 
 function adjustForYellowRay(combat_string: RawCombatMacroReturns): boolean {
   //Adjust equipment/familiars to have access to the desired Yellow Ray
+  // No Everything Looks Yellow from these
+  if (
+    !$skills`Asdon Martin: Missile Launcher, Northern Explosion, Feel Envy, Use the Force, Shocking Lick`.includes(
+      combat_string as Skill,
+    )
+  ) {
+    wearBlackSunglasses();
+  }
   if (combat_string === $skill`Open a Big Yellow Present`) {
     handleFamiliar("yellowray");
     return true;
@@ -1814,6 +1828,15 @@ export function canSniff(enemy: Monster, loc: Location): boolean {
 
 export function adjustForSniffingIfPossible(target: Monster): boolean {
   const sniffer: Skill = getSniffer(target, false);
+  if (
+    [
+      $skill`%fn, fire a Red, White and Blue Blast`,
+      $skill`Hunt`,
+      $skill`Motif`,
+    ].includes(sniffer)
+  ) {
+    wearBlackSunglasses();
+  }
   if (sniffer === $skill`%fn, fire a Red, White and Blue Blast`) {
     return handleFamiliar$1($familiar`Patriotic Eagle`);
   }
