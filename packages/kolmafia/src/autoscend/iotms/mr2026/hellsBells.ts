@@ -9,7 +9,6 @@ import {
   myLevel,
   myPrimestat,
   outfitPieces,
-  toInt,
   totalTurnsPlayed,
   visitUrl,
 } from "kolmafia";
@@ -206,7 +205,7 @@ function replaceableMonsters(loc: Location): Monster[] {
     )
     .map((mon) => ({
       mon,
-      hash: md5(`hellsbells:${toInt(loc)}:${toInt(mon)}`),
+      hash: md5(`hellsbells:${loc.id}:${mon.id}`),
     }))
     .sort((a, b) => (a.hash < b.hash ? -1 : 1))
     .map(({ mon }) => mon);
