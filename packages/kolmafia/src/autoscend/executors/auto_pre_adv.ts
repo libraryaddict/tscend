@@ -109,6 +109,7 @@ import {
   FireExtinguisher,
   FireworksShop,
   Heartstone,
+  HellsBells,
   JanuaryTote,
   Kramco,
   L11_SpookyManor,
@@ -524,6 +525,7 @@ function auto_pre_adventure(): boolean {
   auto_log_info("Starting preadventure script...", "green");
   auto_log_debug(`Adventuring at ${place}`, "green");
   refreshSmutOrcColdProgress();
+  HellsBells.auto_hellsBellsPreAdventure(place);
 
   if (
     itemAmount($item`handful of split pea soup`) === 0 &&

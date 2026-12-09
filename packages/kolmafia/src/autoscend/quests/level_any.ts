@@ -1108,6 +1108,10 @@ export function LX_getSettingsWorkshed(): Item {
     case "spinning wheel":
       return $item`spinning wheel`; //If someone really wants additional meat. They will need to use it on their own
 
+    case "hell's bell choir":
+    case "hells bells":
+      return $item`Hell's Bell Choir`;
+
     case "auto":
     default:
       // tscend_workshed is invalid or none/false/whatever to say don't do this
@@ -1163,6 +1167,7 @@ const workshedOptions: WorkshedOption[] = [
       creatableAmount($item`tankard of spiced rum`) > 0 ||
       creatableAmount($item`cursed Aztec tamale`) > 0,
   ),
+  workshedOption($item`Hell's Bell Choir`),
   workshedOption($item`Little Geneticist DNA-Splicing Lab`),
   workshedOption($item`portable Mayo Clinic`),
 ];

@@ -211,6 +211,11 @@ tscend_haveSourceTerminal:
   type: boolean
   default: false
   resets: ascend
+tscend_hellsBellsLastTuned:
+  type: int
+  description: The turn the Hell's Bell Choir was last retuned, -30 when it hasn't been this ascension
+  default: -30
+  resets: ascend
 tscend_instakills:
   type: string
   default: ""
@@ -450,6 +455,8 @@ tscend_yellowRays:
   type: string
   default: ""
   resets: ascend
+_hellsBellChoirDemonsDefeated:
+  type: int
 _legendaryAcornsUsed:
   type: int
 _tscend_awkwardBeatenUp:
@@ -574,6 +581,8 @@ _tscend_yearbookCameraTargetLocation:
   type: location
 _tscend_yearbookClubVisitedToday:
   type: boolean
+_vibratingDemonsDefeated:
+  type: int
 choiceAdventure1003:
   type: int
   default: 0

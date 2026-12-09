@@ -2277,11 +2277,11 @@ __metadata:
   linkType: hard
 
 "baseline-browser-mapping@npm:^2.10.38":
-  version: 2.10.41
-  resolution: "baseline-browser-mapping@npm:2.10.41"
+  version: 2.11.43
+  resolution: "baseline-browser-mapping@npm:2.11.43"
   bin:
     baseline-browser-mapping: dist/cli.cjs
-  checksum: 10c0/54e0832e4146f5db0df5fc51412e6f9580f4d2455b9cdfc219618c5722ea3de5938e442c7764759932975ddaf045446b4d4897ecfddbb3705c52ca4e2ab52adf
+  checksum: 10c0/739b367cf1b73f0ebecfc30d47e6a1f1731713329868499d782aac84fe432b43dd5d77400f7a42339250bf4f78211f22377082f51ffee2c1177bda2fed33ecc4
   languageName: node
   linkType: hard
 
@@ -2344,9 +2344,9 @@ __metadata:
   linkType: hard
 
 "caniuse-lite@npm:^1.0.30001799":
-  version: 1.0.30001800
-  resolution: "caniuse-lite@npm:1.0.30001800"
-  checksum: 10c0/107ad692b89ce3b6c060f39159a19577b6b171c678a9174fbe827a6f3b2c3c9cd67f1e46076aa4731cefbd21ba2da754ca2300c6a448c7a05bdda078f73fa3b0
+  version: 1.0.30001832
+  resolution: "caniuse-lite@npm:1.0.30001832"
+  checksum: 10c0/089f61c4378c44f1bd9d699e3a9c4527e405473645f64fc830c3ffeaf783beb8c86e384b9d261d42d4b0739a4d99bd486527c70e257a536601e6aa013127bf28
   languageName: node
   linkType: hard
 
@@ -3115,10 +3115,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"kolmafia@npm:5.29415.0":
-  version: 5.29415.0
-  resolution: "kolmafia@npm:5.29415.0"
-  checksum: 10c0/9a14522d4922912481fe32519040ddc7b3dcdd009c200d5dbf35f2d4b41aeab0426ea22d75ac82e31f86512fa2d1e71b1e743407d11f5c6835bd56e577b971ac
+"kolmafia@npm:5.29510.0":
+  version: 5.29510.0
+  resolution: "kolmafia@npm:5.29510.0"
+  checksum: 10c0/f6f0432c0efd599e56cdce643ee4fb4cc96ca87d47dacbb1465ee68a49bdbdad35c624a4f2cf42238ff111ab21b370d5f4e2d2c3698c318510e8948402f004e9
   languageName: node
   linkType: hard
 

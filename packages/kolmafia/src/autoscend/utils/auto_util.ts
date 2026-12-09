@@ -196,6 +196,7 @@ import {
   GhostBusting,
   GreyGoose,
   Heartstone,
+  HellsBells,
   InterestingCoin,
   Kramco,
   L11_Shen,
@@ -3075,6 +3076,13 @@ export function isFreeMonster(
   if (
     mon === BaseballDiamond.baseballFreefightMonster() &&
     BaseballDiamond.baseballFreefightsRemaining() > 0
+  ) {
+    return true;
+  }
+
+  if (
+    mon === $monster`vibrating demon` &&
+    HellsBells.auto_hellsBellsFreeFightsRemaining() > 0
   ) {
     return true;
   }
