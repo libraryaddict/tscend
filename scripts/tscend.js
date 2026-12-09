@@ -28822,7 +28822,7 @@ function bankTracesForChain(target) {
 }
 function adjustForCopyIfPossible(target) {
   var loc = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : (0, import_kolmafia171.myLocation)(), copier = getCopier(target, !1, loc);
-  return copier === void 0 ? !1 : (bankTracesForChain(target), copier === $skill`Blow the Purple Candle!` ? autoEquip($item`Roman Candelabra`) : !0);
+  return copier === void 0 ? !1 : (bankTracesForChain(target), copier === $skill`Blow the Purple Candle!` ? (wearBlackSunglasses(), autoEquip($item`Roman Candelabra`)) : !0);
 }
 function adjustForWandererCreatorIfPossible(target) {
   var wanderer = getWandererCreator(target, !1);
@@ -29791,16 +29791,16 @@ function freeRunCombatAction(enemy, loc, inCombat) {
           if (auto_canUse($skill`Spring Away`))
             return $skill`Spring Away`;
         } else
-          return autoEquip($item`spring shoes`), $skill`Spring Away`;
+          return autoEquip($item`spring shoes`), wearBlackSunglasses(), $skill`Spring Away`;
       if (roman_exports.haveRoman() && auto_is_valid$2($skill`Blow the Green Candle!`))
         if (inCombat) {
           if (auto_canUse($skill`Blow the Green Candle!`))
             return $skill`Blow the Green Candle!`;
         } else
-          return autoEquip($item`Roman Candelabra`), $skill`Blow the Green Candle!`;
+          return autoEquip($item`Roman Candelabra`), wearBlackSunglasses(), $skill`Blow the Green Candle!`;
       for (var it of $items`green smoke bomb, tattered scrap of paper, GOTO`)
         if (canUse$3(it) && (0, import_kolmafia177.itemAmount)(it) > 0)
-          return useItem(it, inCombat);
+          return inCombat || wearBlackSunglasses(), useItem(it, inCombat);
     }
     if (!zoo_hasGraftsLeft() && !is_professor() && canChangeToFamiliar($familiar`Frumious Bandersnatch`)) {
       var banderRunsLeft = Math.floor(auto_famWeight($familiar`Frumious Bandersnatch`) / 5) - get4("_banderRunaways");
@@ -29897,7 +29897,9 @@ function adjustForFreeRunIfPossible(enemy, loc) {
   return !1;
 }
 function adjustForYellowRay(combat_string) {
-  return combat_string === $skill`Open a Big Yellow Present` ? (handleFamiliar("yellowray"), !0) : combat_string === $skill`Use the Force` ? autoEquipToSlot(
+  return $skills`Asdon Martin: Missile Launcher, Northern Explosion, Feel Envy, Use the Force, Shocking Lick`.includes(
+    combat_string
+  ) || wearBlackSunglasses(), combat_string === $skill`Open a Big Yellow Present` ? (handleFamiliar("yellowray"), !0) : combat_string === $skill`Use the Force` ? autoEquipToSlot(
     $slot`weapon`,
     wrap_item($item`Fourth of May Cosplay Saber`)
   ) : (combat_string === $skill`Spit jurassic acid` && parka_exports.configureParka("acid"), combat_string === $skill`Unleash the Devil's Kiss` && retrocape_exports.configureRetrocape("heck", "kiss"), combat_string === $skill`Blow the Yellow Candle!` ? autoEquipToSlot($slot`off-hand`, wrap_item($item`Roman Candelabra`)) : (combat_string === $skill`Shocking Lick` && get4("shockingLickCharges") < 1 && (powerPlant_exports.getBattery($item`battery (9-Volt)`) ? (0, import_kolmafia177.use)(1, $item`battery (9-Volt)`) : auto_log_error(
@@ -29950,7 +29952,11 @@ function canSniff(enemy, loc) {
 }
 function adjustForSniffingIfPossible(target) {
   var sniffer = getSniffer(target, !1);
-  return sniffer === $skill`%fn, fire a Red, White and Blue Blast` ? handleFamiliar$1($familiar`Patriotic Eagle`) : sniffer === $skill`McHugeLarge Slash` ? autoEquip($item`McHugeLarge left pole`) : sniffer === $skill`Monkey Point` ? autoEquip($item`cursed monkey's paw`) : sniffer !== $skill.none ? acquireMP((0, import_kolmafia177.mpCost)(sniffer)) : !1;
+  return [
+    $skill`%fn, fire a Red, White and Blue Blast`,
+    $skill`Hunt`,
+    $skill`Motif`
+  ].includes(sniffer) && wearBlackSunglasses(), sniffer === $skill`%fn, fire a Red, White and Blue Blast` ? handleFamiliar$1($familiar`Patriotic Eagle`) : sniffer === $skill`McHugeLarge Slash` ? autoEquip($item`McHugeLarge left pole`) : sniffer === $skill`Monkey Point` ? autoEquip($item`cursed monkey's paw`) : sniffer !== $skill.none ? acquireMP((0, import_kolmafia177.mpCost)(sniffer)) : !1;
 }
 function banishSources2() {
   var count_1 = 0;
@@ -41749,6 +41755,9 @@ function addBonusToMaximize(it, amt) {
   var add = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : !1;
   possessEquipment(it) && auto_can_equip(it) && maximizer.bonus(it, amt, add);
 }
+function wearBlackSunglasses() {
+  !possessEquipment($item`black sunglasses`) || maximizer.has($item`black sunglasses`) || addBonusToMaximize($item`black sunglasses`, 200);
+}
 function finalizeMaximize() {
   var speculative = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : !1;
   stillsuit_exports.hasStillSuit() && pathHasFamiliar() && (0, import_kolmafia221.inebrietyLimit)() > 0 && !in_kolhs() && !in_small() && addBonusToMaximize(
@@ -42066,7 +42075,7 @@ function auto_equipFreekill() {
     var _auto_wantToReserveFr = auto_wantToReserveFreekills(), reserveFreekills = _auto_wantToReserveFr.reserveFreekills, wantFreeKillNowEspecially = _auto_wantToReserveFr.wantFreeKillNowEspecially, okToUseReservedFreekill = wantFreeKillNowEspecially || !reserveFreekills, redDartAvailable = darts_exports.haveDarts() && (0, import_kolmafia221.haveEffect)($effect`Everything Looks Red`) === 0, chestXrayAvailable = lilDoctorBag_exports.chestXraysRemaining() > 0 && (okToUseReservedFreekill || inAftercore() || (0, import_kolmafia221.myDaycount)() >= 3), fireGunAvailable = jokestersGun_exports.jokesterGunFreeKillAvailable() && okToUseReservedFreekill, sweatBulletsAvailable = bcz_exports.wantToBCZ($skill`BCZ: Sweat Bullets`) && okToUseReservedFreekill, clubBackAvailable = sealClubbingClub_exports.clubEmBackInTimesRemaining() > 0;
     redDartAvailable && maximizer.slotAvailable($slot`acc3`) ? (auto_log_info(
       "We don't have ELR so let's hit a bullseye. Equipping Everful Dart holster."
-    ), addBonusToMaximize($item`Everfull Dart Holster`, 400, !0)) : chestXrayAvailable && maximizer.slotAvailable($slot`acc3`) ? (auto_log_info(
+    ), addBonusToMaximize($item`Everfull Dart Holster`, 400, !0), wearBlackSunglasses()) : chestXrayAvailable && maximizer.slotAvailable($slot`acc3`) ? (auto_log_info(
       "We still have Chest X-Rays available. Equipping Lil' Doctor bag."
     ), addBonusToMaximize($item`Lil' Doctor™ bag`, 400, !0)) : fireGunAvailable && maximizer.slotAvailable($slot`weapon`) ? (auto_log_info("Let's be a jokester. Equipping The Jokester's gun."), addBonusToMaximize($item`The Jokester's gun`, 400, !0)) : sweatBulletsAvailable && maximizer.slotAvailable($slot`acc3`) ? (auto_log_info("Man, we about to sweat bullets up in here. Equipping BCZ."), addBonusToMaximize($item`blood cubic zirconia`, 400, !0)) : clubBackAvailable && maximizer.slotAvailable($slot`weapon`) && (get4("tscend_familiarChoice") !== $familiar`Sword of S Words` || !swordOfSwords_exports.swordFamiliarIsActivelyFarming()) && auto_locationMonsters((0, import_kolmafia221.myLocation)()).some(
       (_ref20) => {
