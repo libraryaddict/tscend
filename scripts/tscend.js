@@ -53150,7 +53150,7 @@ function replaceableMonsters(loc) {
     (mon) => !mon.attributes.split(" ").includes("SUPERLIKELY") && (rates[mon.toString()] > 0 || rates[mon.toString()] === banishedRate)
   ).map((mon) => ({
     mon,
-    hash: (0, import_md5.default)(`hellsbells:${(0, import_kolmafia353.toInt)(loc)}:${(0, import_kolmafia353.toInt)(mon)}`)
+    hash: (0, import_md5.default)(`hellsbells:${loc.id}:${mon.id}`)
   })).sort((a, b) => a.hash < b.hash ? -1 : 1).map((_ref) => {
     var mon = _ref.mon;
     return mon;
