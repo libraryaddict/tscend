@@ -44,6 +44,7 @@ import {
 } from "../../../types";
 import { auto_canChew, auto_canDrink, auto_canEat } from "../../auto_consume";
 import { haveActuallyEquipped, possessEquipment } from "../../auto_equipment";
+import { isAboutToPowerlevel } from "../../auto_powerlevel";
 import {
   auto_canUse,
   combat_status_check,
@@ -167,6 +168,10 @@ function bcz_allowStatChange(st: Stat, casts: number): boolean {
   const castCost: number = auto_bczCastMath(casts);
   const primestat: Stat =
     myClass().primestat === $stat.none ? myPrimestat() : myClass().primestat;
+
+  if (st === primestat && myLevel() < 13 && isAboutToPowerlevel()) {
+    return false;
+  }
 
   if (st === primestat) {
     //Don't want to use so many substats we go down too many levels or we have cast more than we really need to/should

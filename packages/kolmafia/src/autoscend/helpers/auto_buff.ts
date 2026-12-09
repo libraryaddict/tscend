@@ -1965,7 +1965,7 @@ export function buffMaintain$2(
       useSkill_1 = $skill`Suspicious Gaze`;
       break;
     case $effect`Sweat Equity`:
-      if (BCZ.haveBCZ()) {
+      if (BCZ.wantToBCZ($skill`BCZ: Sweat Equity`)) {
         mustEquip = BCZ.getItemToEquipBCZ();
         useSkill_1 = $skill`BCZ: Sweat Equity`;
       }
@@ -2098,7 +2098,7 @@ export function buffMaintain$2(
       useItem_1 = $item`unusual oil`;
       break;
     case $effect`Up To 11`:
-      if (BCZ.haveBCZ()) {
+      if (BCZ.wantToBCZ($skill`BCZ: Dial it up to 11`)) {
         mustEquip = BCZ.getItemToEquipBCZ();
         useSkill_1 = $skill`BCZ: Dial it up to 11`;
       }

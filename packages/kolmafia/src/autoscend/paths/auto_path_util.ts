@@ -54,6 +54,15 @@ export function auto_buySkills(): boolean {
       ) {
         visitUrl("guild.php?action=buyskill&skillid=4", true);
       }
+      // boss attack: stage 5 uses attackMajor against the war bosses, Groar etc., which is a plain weapon attack without this
+      if (
+        myLevel() >= 10 &&
+        myMeat() >= 6000 &&
+        !haveSkill($skill`Lunging Thrust-Smack`) &&
+        !haveSkill($skill`Saucestorm`)
+      ) {
+        visitUrl("guild.php?action=buyskill&skillid=5", true);
+      }
       if (
         myLevel() >= 1 &&
         myMeat() >= 1500 &&
