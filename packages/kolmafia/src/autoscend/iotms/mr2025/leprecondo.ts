@@ -37,7 +37,7 @@ import { AutoChestMimic, FantasyRealm } from "../../../types";
 import {
   auto_canChew,
   autoChew,
-  getCachedConsumables,
+  reservedOrganSpace,
   spleen_left,
 } from "../../auto_consume";
 import { pathHasFamiliar } from "../../helpers/auto_familiar";
@@ -57,7 +57,6 @@ import {
   canSummonMonster,
   handleTracker,
   internalQuestStatus,
-  knapsack,
   summonMonsterCount,
 } from "../../utils/auto_util";
 
@@ -306,48 +305,14 @@ function countItemAverageAdvs(
   );
 }
 
-// Space the normal diet loop would fill with non-leprecondo stuff that's at least as good as what we have installed
-function leprecondoReservedSpace(
-  need: "food" | "booze",
-  piece: LeprecondoPiece,
-  requiredSpace: number,
-): number {
-  if (requiredSpace <= 0) return 0;
-
-  const actions = getCachedConsumables(need === "food" ? "eat" : "drink");
-  if (!actions) return 0;
-
-  const ownItems = new Set(getLeprecondoItems(need, piece));
-  const ownAdvsPerFill = countItemAverageAdvs(need, piece);
-
-  const weight = new Map<number, number>();
-  const desirability = new Map<number, number>();
-  let idx = 0;
-  for (const action of actions.values()) {
-    if (
-      action.size <= 0 ||
-      ownItems.has(action.it) ||
-      getAverageAdventures(action.it) / action.size < ownAdvsPerFill
-    ) {
-      continue;
-    }
-    weight.set(idx, action.size);
-    desirability.set(idx, action.desirability);
-    idx++;
-  }
-
-  const packed = knapsack(requiredSpace, weight.size, weight, desirability);
-  let filled = 0;
-  for (const i of packed) {
-    filled += weight.get(i) ?? 0;
-  }
-  return filled;
-}
-
 function leprecondoFoodSurplus(doingBedtime: boolean): number {
   const cap =
     Math.max(fullnessLimit(), isActuallyEd() ? 5 : 15) * (doingBedtime ? 2 : 1);
-  const reserved = leprecondoReservedSpace("food", "Omnipot", cap);
+  const reserved = reservedOrganSpace(
+    "eat",
+    getLeprecondoItems("food", "Omnipot"),
+    cap,
+  );
   return (
     leprecondoPieceOrgansSize("food", "Omnipot") -
     (cap - reserved) -
@@ -358,9 +323,9 @@ function leprecondoFoodSurplus(doingBedtime: boolean): number {
 function leprecondoBoozeSurplus(doingBedtime: boolean): number {
   const inebCap = Math.max(inebrietyLimit(), isActuallyEd() ? 5 : 14);
   const cap = inebCap * (doingBedtime ? 2 : 1);
-  const reserved = leprecondoReservedSpace(
-    "booze",
-    "fully-stocked wet bar",
+  const reserved = reservedOrganSpace(
+    "drink",
+    getLeprecondoItems("booze", "fully-stocked wet bar"),
     cap,
   );
   return (

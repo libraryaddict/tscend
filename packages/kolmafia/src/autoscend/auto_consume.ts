@@ -1179,6 +1179,46 @@ export function getCachedConsumables(
   return actions;
 }
 
+// Space the normal diet loop would fill with other stuff that's at least as good as these items
+export function reservedOrganSpace(
+  type: "eat" | "drink",
+  items: Item[],
+  requiredSpace: number,
+): number {
+  if (requiredSpace <= 0) return 0;
+
+  const actions = getCachedConsumables(type);
+  if (!actions) return 0;
+
+  const ownAdvsPerFill =
+    items
+      .map((i) => getAverageAdventures(i) / (i.fullness + i.inebriety))
+      .reduce((l, r) => l + r, 0) / items.length;
+
+  const weight = new Map<number, number>();
+  const desirability = new Map<number, number>();
+  let idx = 0;
+  for (const action of actions.values()) {
+    if (
+      action.size <= 0 ||
+      items.includes(action.it) ||
+      getAverageAdventures(action.it) / action.size < ownAdvsPerFill
+    ) {
+      continue;
+    }
+    weight.set(idx, action.size);
+    desirability.set(idx, action.desirability);
+    idx++;
+  }
+
+  const packed = knapsack(requiredSpace, weight.size, weight, desirability);
+  let filled = 0;
+  for (const i of packed) {
+    filled += weight.get(i) ?? 0;
+  }
+  return filled;
+}
+
 function refreshInvIfNoProgress(_type: string) {
   type tscendConsidered = {
     turn: number;

@@ -1,11 +1,16 @@
 import {
   appearanceRates,
+  closetAmount,
+  fullnessLimit,
   getMonsters,
+  inebrietyLimit,
   isBanished,
   Item,
   itemAmount,
   Location,
   Monster,
+  myFullness,
+  myInebriety,
   myLevel,
   myPrimestat,
   outfitPieces,
@@ -17,12 +22,14 @@ import { $item, $items, $stat, get, set } from "libram";
 import {
   auto_canDrink,
   auto_canEat,
-  inebriety_left,
-  stomach_left,
+  reservedOrganSpace,
 } from "../../auto_consume";
 import { possessEquipment } from "../../auto_equipment";
 import { monsterWants } from "../../engine/engine";
+import { in_kolhs } from "../../paths/2013/kolhs";
+import { isActuallyEd } from "../../paths/2015/actually_ed_the_undying";
 import { in_zootomist, zoo_hasGraftsLeft } from "../../paths/2025/zootomist";
+import { in_amw } from "../../paths/2026/adventurer_meats_world";
 import { inAftercore } from "../../paths/casual";
 import {
   auto_abort,
@@ -39,25 +46,26 @@ import md5 from "../../utils/vendor/md5";
 
 // Left four bells, leftmost bell is the highest bit
 const bellBonuses = {
-  Mus: 1,
-  Mys: 2,
-  Mox: 3,
-  Stats: 4,
-  HP: 5,
-  MP: 6,
-  "HP/MP": 7,
-  Meat: 8,
-  FamExp: 9,
-  PassivePhysical: 10,
-  PassiveHot: 11,
-  PassiveCold: 12,
-  PassiveSpooky: 13,
-  PassiveStench: 14,
-  PassiveSleaze: 15,
+  "Mus Stats": 1,
+  "Mys Stats": 2,
+  "Mox Stats": 3,
+  "All Stats": 4,
+  "10 HP Regen": 5,
+  "10 MP Regen": 6,
+  "5 HP/MP Regen": 7,
+  "10 Meat": 8,
+  "1 Fam Exp": 9,
+  "Passive Physical": 10,
+  "Passive Hot": 11,
+  "Passive Cold": 12,
+  "Passive Spooky": 13,
+  "Passive Stench": 14,
+  "Passive Sleaze": 15,
 } as const;
 
 // Right three bells, same order
 const bellDemons = {
+  None: 0,
   Scaler: 1,
   Free: 2,
   Refract: 3,
@@ -65,6 +73,17 @@ const bellDemons = {
   Food: 5,
   Equips: 6,
   Attentive: 7,
+} as const;
+
+const bellDemonNames: Record<BellDemon, string> = {
+  None: "None",
+  Scaler: "Knife-faced",
+  Free: "Vibrating",
+  Refract: "collector",
+  Booze: "Boozehound",
+  Food: "Abdominous",
+  Equips: "Overdressed",
+  Attentive: "Attentive",
 } as const;
 
 type BellBonus = keyof typeof bellBonuses;
@@ -113,18 +132,18 @@ function leaveBells(): void {
 }
 
 function describeBells(value: number): string {
-  if (value === 0) return "off";
+  if (value === 0) return "Silence";
 
   const bonus =
     (Object.keys(bellBonuses) as BellBonus[]).find(
       (b) => bellBonuses[b] === bonusOf(value),
     ) ?? "no";
-  const demon =
+  const demon: BellDemon =
     (Object.keys(bellDemons) as BellDemon[]).find(
       (d) => bellDemons[d] === demonOf(value),
-    ) ?? "no";
+    ) ?? "None";
 
-  return `${bonus} buff, ${demon} demon (${value.toString(2).padStart(7, "0")})`;
+  return `${bonus}, ${bellDemonNames[demon]} demon (${demon})`;
 }
 
 function bellState(): number {
@@ -214,45 +233,52 @@ function replaceableMonsters(loc: Location): Monster[] {
 function mainstatBonus(): BellBonus {
   switch (myPrimestat()) {
     case $stat`Muscle`:
-      return "Mus";
+      return "Mus Stats";
     case $stat`Mysticality`:
-      return "Mys";
+      return "Mys Stats";
     default:
-      return "Mox";
+      return "Mox Stats";
   }
 }
 
 function preferredBonus(): BellBonus {
-  if (in_zootomist() && zoo_hasGraftsLeft()) return "FamExp";
+  if (in_zootomist() && zoo_hasGraftsLeft()) return "1 Fam Exp";
   if (myLevel() < 13) return mainstatBonus();
 
-  return "Stats";
+  return "All Stats";
 }
 
-function heldAmount(items: Item[]): number {
-  return items.reduce((total, it) => total + itemAmount(it), 0);
-}
+const demonFood = $items`steak Tartarus, Sheolive bread, Discuit`;
+const demonBooze = $items`Manhabbadon, Vesperebus, Hades Bee's Knees`;
 
-// Some dumb logic, I cba. No energy.
-function needDemonFood(): boolean {
-  const steak = $item`steak Tartarus`;
-
-  return (
-    auto_canEat(steak) &&
-    stomach_left() >=
-      steak.fullness *
-        (heldAmount($items`steak Tartarus, Sheolive bread, Discuit`) + 1)
+function heldOrganSize(items: Item[]): number {
+  return items.reduce(
+    (total, it) =>
+      total +
+      (itemAmount(it) + closetAmount(it)) * (it.fullness + it.inebriety),
+    0,
   );
 }
 
+function needDemonFood(): boolean {
+  if (in_amw() || in_kolhs() || !demonFood.some((it) => auto_canEat(it))) {
+    return false;
+  }
+
+  const cap = Math.max(fullnessLimit(), isActuallyEd() ? 5 : 15);
+  const reserved = reservedOrganSpace("eat", demonFood, cap);
+
+  return heldOrganSize(demonFood) < cap - reserved - myFullness();
+}
+
 function needDemonBooze(): boolean {
-  const booze = $item`Manhabbadon`;
+  if (in_amw() || !demonBooze.some((it) => auto_canDrink(it))) return false;
+
+  const cap = Math.max(inebrietyLimit(), isActuallyEd() ? 5 : 14);
+  const reserved = reservedOrganSpace("drink", demonBooze, cap);
 
   return (
-    auto_canDrink(booze) &&
-    inebriety_left() >=
-      booze.inebriety *
-        (heldAmount($items`Manhabbadon, Vesperebus, Hades Bee's Knees`) + 1)
+    heldOrganSize(demonBooze) < cap - reserved - Math.min(cap, myInebriety())
   );
 }
 
@@ -286,16 +312,24 @@ function demonTakesWantedFight(state: number, loc: Location): boolean {
 }
 
 function chooseTune(loc: Location): number {
-  const preferred = preferredBonus();
+  const preferred: BellBonus = preferredBonus();
 
   // Buff still works once demons run out of warm bodies
   if (auto_bellDemonsRemaining() <= 0) {
     return (bellBonuses[preferred] << 3) | demonOf(bellState());
   }
 
-  const harmlessBonus = (
-    [preferred, mainstatBonus(), "Stats", "FamExp", "Meat"] as BellBonus[]
-  ).find((bonus) => !replacesWantedMonster(bellBonuses[bonus], loc));
+  const fallback: BellBonus[] = [
+    preferred,
+    mainstatBonus(),
+    "All Stats",
+    "1 Fam Exp",
+    "10 Meat",
+  ];
+  // If we can't source a good bell bonus here
+  const harmlessBonus = fallback.find(
+    (bonus) => !replacesWantedMonster(bellBonuses[bonus], loc),
+  );
 
   if (harmlessBonus === undefined) return 0;
   // A refraction-like
