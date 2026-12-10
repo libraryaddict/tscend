@@ -40718,6 +40718,18 @@ function getCachedConsumables(type) {
   var actions = /* @__PURE__ */ new Map();
   return loadAndCacheConsumables(type, actions), actions;
 }
+function reservedOrganSpace(type, items, requiredSpace) {
+  if (requiredSpace <= 0) return 0;
+  var actions = getCachedConsumables(type);
+  if (!actions) return 0;
+  var ownAdvsPerFill = items.map((i2) => getAverageAdventures(i2) / (i2.fullness + i2.inebriety)).reduce((l, r) => l + r, 0) / items.length, weight = /* @__PURE__ */ new Map(), desirability = /* @__PURE__ */ new Map(), idx = 0;
+  for (var action of actions.values())
+    action.size <= 0 || items.includes(action.it) || getAverageAdventures(action.it) / action.size < ownAdvsPerFill || (weight.set(idx, action.size), desirability.set(idx, action.desirability), idx++);
+  var packed = knapsack2(requiredSpace, weight.size, weight, desirability), filled = 0;
+  for (var i of packed)
+    filled += weight.get(i) ?? 0;
+  return filled;
+}
 function refreshInvIfNoProgress(_type) {
   var consideredKey = `tscend_consumeablesConsidered_${_type}`, considered = JSON.parse(
     import_kolmafia218.sessionStorage.getItem(consideredKey) ?? "{}"
@@ -50990,26 +51002,18 @@ function countItemAverageAdvs(need, piece) {
     (i) => getAverageAdventures(i) / (i.fullness + i.inebriety + i.spleen)
   ).reduce((l, r) => l + r, 0) / items.length;
 }
-function leprecondoReservedSpace(need, piece, requiredSpace) {
-  if (requiredSpace <= 0) return 0;
-  var actions = getCachedConsumables(need === "food" ? "eat" : "drink");
-  if (!actions) return 0;
-  var ownItems = new Set(getLeprecondoItems(need, piece)), ownAdvsPerFill = countItemAverageAdvs(need, piece), weight = /* @__PURE__ */ new Map(), desirability = /* @__PURE__ */ new Map(), idx = 0;
-  for (var action of actions.values())
-    action.size <= 0 || ownItems.has(action.it) || getAverageAdventures(action.it) / action.size < ownAdvsPerFill || (weight.set(idx, action.size), desirability.set(idx, action.desirability), idx++);
-  var packed = knapsack2(requiredSpace, weight.size, weight, desirability), filled = 0;
-  for (var i of packed)
-    filled += weight.get(i) ?? 0;
-  return filled;
-}
 function leprecondoFoodSurplus(doingBedtime) {
-  var cap = Math.max((0, import_kolmafia340.fullnessLimit)(), isActuallyEd() ? 5 : 15) * (doingBedtime ? 2 : 1), reserved = leprecondoReservedSpace("food", "Omnipot", cap);
+  var cap = Math.max((0, import_kolmafia340.fullnessLimit)(), isActuallyEd() ? 5 : 15) * (doingBedtime ? 2 : 1), reserved = reservedOrganSpace(
+    "eat",
+    getLeprecondoItems("food", "Omnipot"),
+    cap
+  );
   return leprecondoPieceOrgansSize("food", "Omnipot") - (cap - reserved) - (0, import_kolmafia340.myFullness)();
 }
 function leprecondoBoozeSurplus(doingBedtime) {
-  var inebCap = Math.max((0, import_kolmafia340.inebrietyLimit)(), isActuallyEd() ? 5 : 14), cap = inebCap * (doingBedtime ? 2 : 1), reserved = leprecondoReservedSpace(
-    "booze",
-    "fully-stocked wet bar",
+  var inebCap = Math.max((0, import_kolmafia340.inebrietyLimit)(), isActuallyEd() ? 5 : 14), cap = inebCap * (doingBedtime ? 2 : 1), reserved = reservedOrganSpace(
+    "drink",
+    getLeprecondoItems("booze", "fully-stocked wet bar"),
     cap
   );
   return leprecondoPieceOrgansSize("booze", "fully-stocked wet bar") - (cap - reserved) - Math.min(inebCap, (0, import_kolmafia340.myInebriety)());
@@ -53063,22 +53067,23 @@ __export(hellsBells_exports, {
 });
 var import_kolmafia353 = require("kolmafia");
 var import_md5 = __toESM(require_md5()), bellBonuses = {
-  Mus: 1,
-  Mys: 2,
-  Mox: 3,
-  Stats: 4,
-  HP: 5,
-  MP: 6,
-  "HP/MP": 7,
-  Meat: 8,
-  FamExp: 9,
-  PassivePhysical: 10,
-  PassiveHot: 11,
-  PassiveCold: 12,
-  PassiveSpooky: 13,
-  PassiveStench: 14,
-  PassiveSleaze: 15
+  "Mus Stats": 1,
+  "Mys Stats": 2,
+  "Mox Stats": 3,
+  "All Stats": 4,
+  "10 HP Regen": 5,
+  "10 MP Regen": 6,
+  "5 HP/MP Regen": 7,
+  "10 Meat": 8,
+  "1 Fam Exp": 9,
+  "Passive Physical": 10,
+  "Passive Hot": 11,
+  "Passive Cold": 12,
+  "Passive Spooky": 13,
+  "Passive Stench": 14,
+  "Passive Sleaze": 15
 }, bellDemons = {
+  None: 0,
   Scaler: 1,
   Free: 2,
   Refract: 3,
@@ -53086,6 +53091,15 @@ var import_md5 = __toESM(require_md5()), bellBonuses = {
   Food: 5,
   Equips: 6,
   Attentive: 7
+}, bellDemonNames = {
+  None: "None",
+  Scaler: "Knife-faced",
+  Free: "Vibrating",
+  Refract: "collector",
+  Booze: "Boozehound",
+  Food: "Abdominous",
+  Equips: "Overdressed",
+  Attentive: "Attentive"
 };
 function auto_haveHellsBells() {
   var choir = $item`Hell's Bell Choir`;
@@ -53109,13 +53123,13 @@ function leaveBells() {
   (0, import_kolmafia353.visitUrl)("choice.php?pwd&whichchoice=1643&option=2");
 }
 function describeBells(value) {
-  if (value === 0) return "off";
+  if (value === 0) return "Silence";
   var bonus = Object.keys(bellBonuses).find(
     (b) => bellBonuses[b] === bonusOf(value)
   ) ?? "no", demon = Object.keys(bellDemons).find(
     (d) => bellDemons[d] === demonOf(value)
-  ) ?? "no";
-  return `${bonus} buff, ${demon} demon (${value.toString(2).padStart(7, "0")})`;
+  ) ?? "None";
+  return `${bonus}, ${bellDemonNames[demon]} demon (${demon})`;
 }
 function bellState() {
   if (cachedBellState !== void 0) return cachedBellState;
@@ -53168,26 +53182,33 @@ function replaceableMonsters(loc) {
 function mainstatBonus() {
   switch ((0, import_kolmafia353.myPrimestat)()) {
     case $stat`Muscle`:
-      return "Mus";
+      return "Mus Stats";
     case $stat`Mysticality`:
-      return "Mys";
+      return "Mys Stats";
     default:
-      return "Mox";
+      return "Mox Stats";
   }
 }
 function preferredBonus() {
-  return in_zootomist() && zoo_hasGraftsLeft() ? "FamExp" : (0, import_kolmafia353.myLevel)() < 13 ? mainstatBonus() : "Stats";
+  return in_zootomist() && zoo_hasGraftsLeft() ? "1 Fam Exp" : (0, import_kolmafia353.myLevel)() < 13 ? mainstatBonus() : "All Stats";
 }
-function heldAmount(items) {
-  return items.reduce((total, it) => total + (0, import_kolmafia353.itemAmount)(it), 0);
+var demonFood = $items`steak Tartarus, Sheolive bread, Discuit`, demonBooze = $items`Manhabbadon, Vesperebus, Hades Bee's Knees`;
+function heldOrganSize(items) {
+  return items.reduce(
+    (total, it) => total + ((0, import_kolmafia353.itemAmount)(it) + (0, import_kolmafia353.closetAmount)(it)) * (it.fullness + it.inebriety),
+    0
+  );
 }
 function needDemonFood() {
-  var steak = $item`steak Tartarus`;
-  return auto_canEat(steak) && stomach_left() >= steak.fullness * (heldAmount($items`steak Tartarus, Sheolive bread, Discuit`) + 1);
+  if (in_amw() || in_kolhs() || !demonFood.some((it) => auto_canEat(it)))
+    return !1;
+  var cap = Math.max((0, import_kolmafia353.fullnessLimit)(), isActuallyEd() ? 5 : 15), reserved = reservedOrganSpace("eat", demonFood, cap);
+  return heldOrganSize(demonFood) < cap - reserved - (0, import_kolmafia353.myFullness)();
 }
 function needDemonBooze() {
-  var booze = $item`Manhabbadon`;
-  return auto_canDrink(booze) && inebriety_left() >= booze.inebriety * (heldAmount($items`Manhabbadon, Vesperebus, Hades Bee's Knees`) + 1);
+  if (in_amw() || !demonBooze.some((it) => auto_canDrink(it))) return !1;
+  var cap = Math.max((0, import_kolmafia353.inebrietyLimit)(), isActuallyEd() ? 5 : 14), reserved = reservedOrganSpace("drink", demonBooze, cap);
+  return heldOrganSize(demonBooze) < cap - reserved - Math.min(cap, (0, import_kolmafia353.myInebriety)());
 }
 function bonusOf(state2) {
   return state2 >> 3;
@@ -53209,7 +53230,15 @@ function chooseTune(loc) {
   var preferred = preferredBonus();
   if (auto_bellDemonsRemaining() <= 0)
     return bellBonuses[preferred] << 3 | demonOf(bellState());
-  var harmlessBonus = [preferred, mainstatBonus(), "Stats", "FamExp", "Meat"].find((bonus) => !replacesWantedMonster(bellBonuses[bonus], loc));
+  var fallback = [
+    preferred,
+    mainstatBonus(),
+    "All Stats",
+    "1 Fam Exp",
+    "10 Meat"
+  ], harmlessBonus = fallback.find(
+    (bonus) => !replacesWantedMonster(bellBonuses[bonus], loc)
+  );
   return harmlessBonus === void 0 ? 0 : auto_wantedDropMonsters(loc).length > 0 ? tune(harmlessBonus, "Refract") : needDemonFood() ? tune(harmlessBonus, "Food") : auto_hellsBellsFreeFightsRemaining() > 0 ? tune(harmlessBonus, "Free") : needDemonBooze() ? tune(harmlessBonus, "Booze") : (0, import_kolmafia353.outfitPieces)("Hellish Leathers").some(possessEquipment) ? !possessEquipment($item`black sunglasses`) && (0, import_kolmafia353.itemAmount)($item`black sunglasses case`) === 0 ? tune(harmlessBonus, "Attentive") : tune(harmlessBonus, "Booze") : tune(harmlessBonus, "Equips");
 }
 function auto_hellsBellsPreAdventure(loc) {
