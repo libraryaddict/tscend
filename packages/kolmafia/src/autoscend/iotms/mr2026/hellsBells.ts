@@ -31,11 +31,7 @@ import { isActuallyEd } from "../../paths/2015/actually_ed_the_undying";
 import { in_zootomist, zoo_hasGraftsLeft } from "../../paths/2025/zootomist";
 import { in_amw } from "../../paths/2026/adventurer_meats_world";
 import { inAftercore } from "../../paths/casual";
-import {
-  auto_abort,
-  auto_log_info,
-  auto_log_warning,
-} from "../../utils/auto_log";
+import { auto_log_info, auto_log_warning } from "../../utils/auto_log";
 import {
   auto_get_campground,
   auto_is_valid,
@@ -111,22 +107,6 @@ function bellsOnCooldown(): boolean {
   );
 }
 
-// Bells only change when we tune them
-let cachedBellState: number | undefined;
-
-function visitBells(): { value: number; stuck: boolean } {
-  const page = visitUrl("campground.php?action=workshed");
-  const match = page.match(/<div id="hb" data-value="(\d+)" data-stuck="(\d)"/);
-
-  if (match === null) {
-    auto_abort("Failed to read the hells bell carols from the workshed.");
-  }
-
-  cachedBellState = parseInt(match[1]);
-
-  return { value: cachedBellState, stuck: match[2] === "1" };
-}
-
 function leaveBells(): void {
   visitUrl("choice.php?pwd&whichchoice=1643&option=2");
 }
@@ -147,37 +127,23 @@ function describeBells(value: number): string {
 }
 
 function bellState(): number {
-  if (cachedBellState !== undefined) return cachedBellState;
-
-  const { value } = visitBells();
-  leaveBells();
-
-  return value;
+  return parseInt(get("hellsBellChoirBells"), 2);
 }
 
-function auto_tuneHellsBells(desiredState: number): void {
-  if (cachedBellState === desiredState) return;
+function auto_tuneHellsBells(desiredState: number): boolean {
+  const currentState = bellState();
 
-  let bells = visitBells();
-
-  if (bells.value === desiredState) {
-    leaveBells();
-    return;
-  }
+  if (currentState === desiredState) return true;
 
   auto_log_info(
-    `Orchestrating the Hell's Bell Choir from ${describeBells(bells.value)} to ${describeBells(desiredState)}.`,
+    `Orchestrating the Hell's Bell Choir from ${describeBells(currentState)} to ${describeBells(desiredState)}.`,
   );
 
-  // Silencing works while stuck
-  if (!bells.stuck || desiredState === 0) {
-    visitUrl(`choice.php?pwd&whichchoice=1643&option=1&bells=${desiredState}`);
-    bells = visitBells();
-  }
-
+  visitUrl("campground.php?action=workshed");
+  visitUrl(`choice.php?pwd&whichchoice=1643&option=1&bells=${desiredState}`);
   leaveBells();
 
-  if (bells.value === desiredState) {
+  if (bellState() === desiredState) {
     // Silencing doesn't start the cooldown
     if (desiredState !== 0) {
       set("tscend_hellsBellsLastTuned", totalTurnsPlayed());
@@ -190,24 +156,19 @@ function auto_tuneHellsBells(desiredState: number): void {
     auto_log_info(
       `Retuned the Hell's Bell Choir to ${describeBells(desiredState)}.`,
     );
-    return;
+    return true;
   }
 
-  if (bells.stuck) {
-    const turnsSinceTuned =
-      totalTurnsPlayed() - get("tscend_hellsBellsLastTuned");
+  const turnsSinceTuned =
+    totalTurnsPlayed() - get("tscend_hellsBellsLastTuned");
 
-    // Page doesn't show the turns left on the cooldown
-    set("tscend_hellsBellsLastTuned", totalTurnsPlayed());
-    auto_log_warning(
-      `Failed to retune the Hell's Bell Choir, it's stuck on ${describeBells(bells.value)} ${turnsSinceTuned} turns after the last attempt. Trying again in 30 turns.`,
-    );
-    return;
-  }
-
-  auto_abort(
-    `Failed to retune the Hell's Bell Choir, wanted ${describeBells(desiredState)} but got ${describeBells(bells.value)}.`,
+  // Page doesn't show the turns left on the cooldown
+  set("tscend_hellsBellsLastTuned", totalTurnsPlayed());
+  auto_log_warning(
+    `Failed to retune the Hell's Bell Choir, it's stuck on ${describeBells(bellState())} ${turnsSinceTuned} turns after the last attempt. Trying again in 30 turns.`,
   );
+
+  return false;
 }
 
 // The odd md5 hash logic, gotta love Claude.

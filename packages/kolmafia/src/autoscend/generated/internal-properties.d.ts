@@ -389,6 +389,7 @@ type StringProperty =
   | "_tscend_deckCardsCheated"
   | "_tscend_leprecondoDoneWith"
   | "_tscend_tunedElement"
+  | "hellsBellChoirBells"
   | "tscend_acorndionTargets"
   | "tscend_ashtonLimit"
   | "tscend_banishes"

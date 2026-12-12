@@ -587,3 +587,5 @@ choiceAdventure1003:
   type: int
   default: 0
   resets: ascend
+hellsBellChoirBells:
+  type: string
