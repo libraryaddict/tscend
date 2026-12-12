@@ -117,26 +117,33 @@ export function waveTheZone(): boolean {
   return false;
 }
 
-export function talkToSomeFish(loc: Location, enemy: Monster): boolean {
+export function talkToSomeFishReason(
+  loc: Location,
+  enemy: Monster,
+): string | undefined {
   if (!isPotentialTalkToSomeFishTarget(loc, enemy)) {
-    return false;
+    return undefined;
   }
 
   // If we're going to gaze, always talk
   if (BCZ.bczRefractedGaze(false, loc)) {
-    return true;
+    return "planning to Refracted Gaze";
   }
 
   // If we're banishing
   if (auto_wantToBanish(enemy, loc)) {
     // Then replace if we can't banish
-    return banisherCombatAction$1(enemy, loc, currentRound() > 0) === undefined;
+    return banisherCombatAction$1(enemy, loc, currentRound() > 0) === undefined
+      ? "want to banish but have no banisher"
+      : undefined;
   }
 
   // If we're free running
   if (auto_wantToFreeRun(enemy, loc)) {
     // Then replace if we can't freerun
-    return freeRunCombatAction(enemy, loc, currentRound() > 0) === undefined;
+    return freeRunCombatAction(enemy, loc, currentRound() > 0) === undefined
+      ? "want to free run but have no free run"
+      : undefined;
   }
 
   // The sword can't overwrite the drops of an uncopyable monster, but it can overwrite a fish's
@@ -144,11 +151,13 @@ export function talkToSomeFish(loc: Location, enemy: Monster): boolean {
     myFamiliar() === $familiar`Sword of S Words` &&
     SwordOfSwords.swordWantsToFish(loc, enemy)
   ) {
-    return true;
+    return "Sword of Swords wants a fish";
   }
 
   // Baseball contains some logic here that we should consider moving, but regardless...
-  return BaseballDiamond.baseballWantsFish(loc, enemy);
+  return BaseballDiamond.baseballWantsFish(loc, enemy)
+    ? "baseball diamond wants a fish"
+    : undefined;
 }
 
 // If this target can be considered for 'talk to some fish'

@@ -40,7 +40,7 @@ import { in_plumber } from "../paths/2020/path_of_the_plumber";
 import { ag_is_bodyguard, in_avantGuard } from "../paths/2024/avant_guard";
 import { in_amw } from "../paths/2026/adventurer_meats_world";
 import { inAftercore } from "../paths/casual";
-import { auto_abort } from "../utils/auto_log";
+import { auto_abort, auto_log_info } from "../utils/auto_log";
 import {
   auto_have_skill,
   effectiveDropChance,
@@ -452,8 +452,9 @@ export function auto_combatDefaultStage1(
     }
   }
   //convert enemy into a scaling fish monster
+  const fishReason = Monodent.talkToSomeFishReason(myLocation(), enemy);
   if (
-    Monodent.talkToSomeFish(myLocation(), enemy) &&
+    fishReason !== undefined &&
     auto_canUse($skill`Sea *dent: Talk to Some Fish`)
   ) {
     const stealAction = auto_shouldHeartstoneStealInstead();
@@ -461,6 +462,8 @@ export function auto_combatDefaultStage1(
     if (stealAction !== undefined) {
       return stealAction;
     }
+
+    auto_log_info(`Talking to some fish with ${enemy}, ${fishReason}.`);
 
     handleTracker({
       tracker: "otherStuff",
