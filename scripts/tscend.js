@@ -34370,9 +34370,10 @@ function auto_combatDefaultStage1(round_1, enemy, text) {
     }), auto_useSkill($skill`%fn, protect me!`);
   if (auto_canUse($skill`Duplicate`) && get4("_sourceTerminalDuplicateUses") === 0 && !inAftercore() && !in_nuclear() && $monsters`dairy goat`.includes(enemy))
     return auto_useSkill($skill`Duplicate`);
-  if (monodent_exports.talkToSomeFish((0, import_kolmafia194.myLocation)(), enemy) && auto_canUse($skill`Sea *dent: Talk to Some Fish`)) {
+  var fishReason = monodent_exports.talkToSomeFishReason((0, import_kolmafia194.myLocation)(), enemy);
+  if (fishReason !== void 0 && auto_canUse($skill`Sea *dent: Talk to Some Fish`)) {
     var _stealAction = auto_shouldHeartstoneStealInstead();
-    return _stealAction !== void 0 ? _stealAction : (handleTracker({
+    return _stealAction !== void 0 ? _stealAction : (auto_log_info(`Talking to some fish with ${enemy}, ${fishReason}.`), handleTracker({
       tracker: "otherStuff",
       event: enemy,
       location: (0, import_kolmafia194.myLocation)(),
@@ -51301,7 +51302,7 @@ var monodent_exports = {};
 __export(monodent_exports, {
   haveMonodent: () => haveMonodent,
   isPotentialTalkToSomeFishTarget: () => isPotentialTalkToSomeFishTarget,
-  talkToSomeFish: () => talkToSomeFish,
+  talkToSomeFishReason: () => talkToSomeFishReason,
   throwLightningRemaining: () => throwLightningRemaining,
   waveTheZone: () => waveTheZone
 });
@@ -51329,8 +51330,9 @@ function waveTheZone() {
   }
   return !1;
 }
-function talkToSomeFish(loc, enemy) {
-  return isPotentialTalkToSomeFishTarget(loc, enemy) ? bcz_exports.bczRefractedGaze(!1, loc) ? !0 : auto_wantToBanish(enemy, loc) ? banisherCombatAction$1(enemy, loc, (0, import_kolmafia343.currentRound)() > 0) === void 0 : auto_wantToFreeRun(enemy, loc) ? freeRunCombatAction(enemy, loc, (0, import_kolmafia343.currentRound)() > 0) === void 0 : (0, import_kolmafia343.myFamiliar)() === $familiar`Sword of S Words` && swordOfSwords_exports.swordWantsToFish(loc, enemy) ? !0 : baseballDiamond_exports.baseballWantsFish(loc, enemy) : !1;
+function talkToSomeFishReason(loc, enemy) {
+  if (isPotentialTalkToSomeFishTarget(loc, enemy))
+    return bcz_exports.bczRefractedGaze(!1, loc) ? "planning to Refracted Gaze" : auto_wantToBanish(enemy, loc) ? banisherCombatAction$1(enemy, loc, (0, import_kolmafia343.currentRound)() > 0) === void 0 ? "want to banish but have no banisher" : void 0 : auto_wantToFreeRun(enemy, loc) ? freeRunCombatAction(enemy, loc, (0, import_kolmafia343.currentRound)() > 0) === void 0 ? "want to free run but have no free run" : void 0 : (0, import_kolmafia343.myFamiliar)() === $familiar`Sword of S Words` && swordOfSwords_exports.swordWantsToFish(loc, enemy) ? "Sword of Swords wants a fish" : baseballDiamond_exports.baseballWantsFish(loc, enemy) ? "baseball diamond wants a fish" : void 0;
 }
 function isPotentialTalkToSomeFishTarget(loc, enemy) {
   return !haveMonodent() || !auto_is_valid$2($skill`Sea *dent: Talk to Some Fish`) || enemy === $monster`some fish` || loc === $location`The Fungus Plains` || swordOfSwords_exports.swordFamiliarWantsMonsterDrops(enemy) || loc !== $location`The Goatlet` && enemy === $monster`dairy goat` && heartstone_exports.heartstoneAimingForDairyGoat() || $monsters`oil slick, oil tycoon, oil baron, oil cartel`.includes(enemy) || $locations`The Defiled Nook, The Defiled Cranny, The Defiled Niche, The Defiled Alcove, The Arid\, Extra-Dry Desert`.includes(
