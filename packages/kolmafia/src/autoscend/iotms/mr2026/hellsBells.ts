@@ -17,7 +17,7 @@ import {
   totalTurnsPlayed,
   visitUrl,
 } from "kolmafia";
-import { $item, $items, $stat, get, set } from "libram";
+import { $item, $items, $monster, $stat, get, set } from "libram";
 
 import {
   auto_canDrink,
@@ -252,6 +252,9 @@ function demonOf(state: number): number {
 }
 
 function replacesWantedMonster(bonusValue: number, loc: Location): boolean {
+  // Demons don't replace an unnatural monster as per Discord
+  if (get("tscend_nextEncounter") !== $monster.none) return false;
+
   const monsters = replaceableMonsters(loc);
   const replaced = monsters[bonusValue % monsters.length];
 
