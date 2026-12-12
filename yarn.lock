@@ -3115,10 +3115,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"kolmafia@npm:5.29516.0":
-  version: 5.29516.0
-  resolution: "kolmafia@npm:5.29516.0"
-  checksum: 10c0/3a5133aa582b440488f53d13370d992eec0ebacfbb47b9f69b08436be1e9dc3f2325b796162bff61fbb3877af000bbe2ec03ad0c72c80188b273738d07390509
+"kolmafia@npm:5.29519.0":
+  version: 5.29519.0
+  resolution: "kolmafia@npm:5.29519.0"
+  checksum: 10c0/12010a91cce5a8126ac0694a78c3419de458af43eb7631de27f5ff3bfee8554a6e3561c90df1e0f848e89d959f0a0f185284d696e89403fb524703a1e3b15a93
   languageName: node
   linkType: hard
 

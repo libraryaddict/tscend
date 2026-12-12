@@ -1,14 +1,12 @@
 import {
-  appearanceRates,
   closetAmount,
   fullnessLimit,
-  getMonsters,
+  hellsBellsDemonReplacement,
   inebrietyLimit,
   isBanished,
   Item,
   itemAmount,
   Location,
-  Monster,
   myFullness,
   myInebriety,
   myLevel,
@@ -38,7 +36,6 @@ import {
   auto_wantedDropMonsters,
   handleTracker,
 } from "../../utils/auto_util";
-import md5 from "../../utils/vendor/md5";
 
 // Left four bells, leftmost bell is the highest bit
 const bellBonuses = {
@@ -171,26 +168,6 @@ function auto_tuneHellsBells(desiredState: number): boolean {
   return false;
 }
 
-// The odd md5 hash logic, gotta love Claude.
-function replaceableMonsters(loc: Location): Monster[] {
-  const rates = appearanceRates(loc);
-  // What mafia stores it at
-  const banishedRate = -3;
-  // We're getting all the eligable monsters for this location, including the banished
-  return getMonsters(loc)
-    .filter(
-      (mon) =>
-        !mon.attributes.split(" ").includes("SUPERLIKELY") &&
-        (rates[mon.toString()] > 0 || rates[mon.toString()] === banishedRate),
-    )
-    .map((mon) => ({
-      mon,
-      hash: md5(`hellsbells:${loc.id}:${mon.id}`),
-    }))
-    .sort((a, b) => (a.hash < b.hash ? -1 : 1))
-    .map(({ mon }) => mon);
-}
-
 function mainstatBonus(): BellBonus {
   switch (myPrimestat()) {
     case $stat`Muscle`:
@@ -255,15 +232,14 @@ function replacesWantedMonster(bonusValue: number, loc: Location): boolean {
   // Demons don't replace an unnatural monster as per Discord
   if (get("tscend_nextEncounter") !== $monster.none) return false;
 
-  const monsters = replaceableMonsters(loc);
-  const replaced = monsters[bonusValue % monsters.length];
+  const replaced = hellsBellsDemonReplacement(
+    loc,
+    // Turn it into binary, pad it with 4
+    bonusValue.toString(2).padStart(4, "0"),
+  );
 
   // Demon can't replace banished monsters
-  return (
-    replaced !== undefined &&
-    !isBanished(replaced) &&
-    monsterWants(replaced).length > 0
-  );
+  return !isBanished(replaced) && monsterWants(replaced).length > 0;
 }
 
 function tune(bonus: BellBonus, demon: BellDemon): number {
@@ -322,10 +298,8 @@ function chooseTune(loc: Location): number {
 export function auto_hellsBellsPreAdventure(loc: Location): void {
   if (!auto_haveHellsBells()) return;
 
-  if (!bellsOnCooldown()) {
-    auto_tuneHellsBells(chooseTune(loc));
-    return;
-  }
+  // If not on cooldown, attempt to tune (or be happy with current tune)
+  if (!bellsOnCooldown() && auto_tuneHellsBells(chooseTune(loc))) return;
 
   // Only silencing is allowed during the cooldown
   if (
