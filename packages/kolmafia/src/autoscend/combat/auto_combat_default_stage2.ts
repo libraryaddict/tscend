@@ -579,8 +579,7 @@ export function auto_combatDefaultStage2(
   if (
     !combat_status_check("freeruncheck") &&
     combatStatusCanDiscardDrops() &&
-    (combat_status_check("swordtrackingstarted") ||
-      auto_wantToFreeRun(enemy, myLocation()) ||
+    (auto_wantToFreeRun(enemy, myLocation()) ||
       auto_forceFreeRun(true) ||
       auto_wantToBanish(enemy, myLocation()) ||
       (auto_wantToBanish$1(monsterPhylum(enemy), myLocation()) &&
