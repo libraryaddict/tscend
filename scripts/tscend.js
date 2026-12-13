@@ -1439,7 +1439,7 @@ var require_setting_extras = __commonJS({
 // data:kolmafia_revision
 var require_kolmafia_revision = __commonJS({
   "data:kolmafia_revision"(exports, module2) {
-    module2.exports = 29519;
+    module2.exports = 29520;
   }
 });
 
@@ -52979,40 +52979,32 @@ __export(hellsBells_exports, {
 });
 var import_kolmafia353 = require("kolmafia");
 var bellBonuses = {
-  "Mus Stats": 1,
-  "Mys Stats": 2,
-  "Mox Stats": 3,
-  "All Stats": 4,
-  "10 HP Regen": 5,
-  "10 MP Regen": 6,
-  "5 HP/MP Regen": 7,
-  "10 Meat": 8,
-  "1 Fam Exp": 9,
-  "Passive Physical": 10,
-  "Passive Hot": 11,
-  "Passive Cold": 12,
-  "Passive Spooky": 13,
-  "Passive Stench": 14,
-  "Passive Sleaze": 15
+  nopassive: "0000",
+  muscle: "0001",
+  mysticality: "0010",
+  moxie: "0011",
+  stats: "0100",
+  hp: "0101",
+  mp: "0110",
+  hpmp: "0111",
+  meat: "1000",
+  familiar: "1001",
+  physical: "1010",
+  hot: "1011",
+  cold: "1100",
+  spooky: "1101",
+  stench: "1110",
+  sleaze: "1111"
 }, bellDemons = {
-  None: 0,
-  Scaler: 1,
-  Free: 2,
-  Refract: 3,
-  Booze: 4,
-  Food: 5,
-  Equips: 6,
-  Attentive: 7
-}, bellDemonNames = {
-  None: "None",
-  Scaler: "Knife-faced",
-  Free: "Vibrating",
-  Refract: "collector",
-  Booze: "Boozehound",
-  Food: "Abdominous",
-  Equips: "Overdressed",
-  Attentive: "Attentive"
-};
+  nodemon: "000",
+  knife: "001",
+  vibrating: "010",
+  collector: "011",
+  boozehound: "100",
+  abdominous: "101",
+  overdressed: "110",
+  attentive: "111"
+}, silence = { bonus: "nopassive", demon: "nodemon" };
 function auto_haveHellsBells() {
   var choir = $item`Hell's Bell Choir`;
   return auto_get_campground().has(choir) && auto_is_valid(choir);
@@ -53026,51 +53018,55 @@ function auto_bellDemonsRemaining() {
 function bellsOnCooldown() {
   return !inAftercore() && (0, import_kolmafia353.totalTurnsPlayed)() < get4("tscend_hellsBellsLastTuned") + 30;
 }
-function leaveBells() {
-  (0, import_kolmafia353.visitUrl)("choice.php?pwd&whichchoice=1643&option=2");
-}
-function describeBells(value) {
-  if (value === 0) return "Silence";
-  var bonus = Object.keys(bellBonuses).find(
-    (b) => bellBonuses[b] === bonusOf(value)
-  ) ?? "no", demon = Object.keys(bellDemons).find(
-    (d) => bellDemons[d] === demonOf(value)
-  ) ?? "None";
-  return `${bonus}, ${bellDemonNames[demon]} demon (${demon})`;
-}
 function bellState() {
-  return parseInt(get4("hellsBellChoirBells"), 2);
+  return get4("hellsBellChoirBells");
 }
-function auto_tuneHellsBells(desiredState) {
-  var currentState = bellState();
-  if (currentState === desiredState) return !0;
-  if (auto_log_info(
-    `Orchestrating the Hell's Bell Choir from ${describeBells(currentState)} to ${describeBells(desiredState)}.`
-  ), (0, import_kolmafia353.visitUrl)("campground.php?action=workshed"), (0, import_kolmafia353.visitUrl)(`choice.php?pwd&whichchoice=1643&option=1&bells=${desiredState}`), leaveBells(), bellState() === desiredState)
-    return desiredState !== 0 && set3("tscend_hellsBellsLastTuned", (0, import_kolmafia353.totalTurnsPlayed)()), handleTracker({
+function tuneBits(tune) {
+  return bellBonuses[tune.bonus] + bellDemons[tune.demon];
+}
+function currentTune() {
+  var bits = bellState();
+  return {
+    bonus: Object.keys(bellBonuses).find(
+      (b) => bellBonuses[b] === bits.slice(0, 4)
+    ),
+    demon: Object.keys(bellDemons).find(
+      (d) => bellDemons[d] === bits.slice(4)
+    )
+  };
+}
+function describeBells(tune) {
+  return `${tune.bonus} ${tune.demon}`;
+}
+function auto_tuneHellsBells(desired) {
+  if (bellState() === tuneBits(desired)) return !0;
+  auto_log_info(
+    `Orchestrating the Hell's Bell Choir from ${describeBells(currentTune())} to ${describeBells(desired)}.`
+  ), (0, import_kolmafia353.cliExecute)(`hellsbells ${describeBells(desired)}`);
+  var turnsSinceTuned = (0, import_kolmafia353.totalTurnsPlayed)() - get4("tscend_hellsBellsLastTuned");
+  if (desired !== silence && set3("tscend_hellsBellsLastTuned", (0, import_kolmafia353.totalTurnsPlayed)()), bellState() === tuneBits(desired))
+    return handleTracker({
       tracker: "iotmsUsed",
       iotm: $item`Hell's Bell Choir`,
-      detail: describeBells(desiredState)
-    }), auto_log_info(
-      `Retuned the Hell's Bell Choir to ${describeBells(desiredState)}.`
-    ), !0;
-  var turnsSinceTuned = (0, import_kolmafia353.totalTurnsPlayed)() - get4("tscend_hellsBellsLastTuned");
-  return set3("tscend_hellsBellsLastTuned", (0, import_kolmafia353.totalTurnsPlayed)()), auto_log_warning(
-    `Failed to retune the Hell's Bell Choir, it's stuck on ${describeBells(bellState())} ${turnsSinceTuned} turns after the last attempt. Trying again in 30 turns.`
+      detail: describeBells(desired)
+    }), auto_log_info(`Retuned Hell's Bell Choir to ${describeBells(desired)}.`), !0;
+  var currentTurnsSinceTuned = (0, import_kolmafia353.totalTurnsPlayed)() - get4("tscend_hellsBellsLastTuned");
+  return auto_log_warning(
+    `Failed to retune the Hell's Bell Choir, it's stuck on ${describeBells(currentTune())} ${turnsSinceTuned} turns after the last attempt. Trying again in ${currentTurnsSinceTuned + 30} turns.`
   ), !1;
 }
 function mainstatBonus() {
   switch ((0, import_kolmafia353.myPrimestat)()) {
     case $stat`Muscle`:
-      return "Mus Stats";
+      return "muscle";
     case $stat`Mysticality`:
-      return "Mys Stats";
+      return "mysticality";
     default:
-      return "Mox Stats";
+      return "moxie";
   }
 }
 function preferredBonus() {
-  return in_zootomist() && zoo_hasGraftsLeft() ? "1 Fam Exp" : (0, import_kolmafia353.myLevel)() < 13 ? mainstatBonus() : "All Stats";
+  return in_zootomist() && zoo_hasGraftsLeft() ? "familiar" : (0, import_kolmafia353.myLevel)() < 13 ? mainstatBonus() : "stats";
 }
 var demonFood = $items`steak Tartarus, Sheolive bread, Discuit`, demonBooze = $items`Manhabbadon, Vesperebus, Hades Bee's Knees`;
 function heldOrganSize(items) {
@@ -53090,43 +53086,31 @@ function needDemonBooze() {
   var cap = Math.max((0, import_kolmafia353.inebrietyLimit)(), isActuallyEd() ? 5 : 14), reserved = reservedOrganSpace("drink", demonBooze, cap);
   return heldOrganSize(demonBooze) < cap - reserved - Math.min(cap, (0, import_kolmafia353.myInebriety)());
 }
-function bonusOf(state2) {
-  return state2 >> 3;
-}
-function demonOf(state2) {
-  return state2 & 7;
-}
-function replacesWantedMonster(bonusValue, loc) {
+function replacesWantedMonster(bits, loc) {
   if (get4("tscend_nextEncounter") !== $monster.none) return !1;
-  var replaced = (0, import_kolmafia353.hellsBellsDemonReplacement)(
-    loc,
-    bonusValue.toString(2).padStart(4, "0")
-  );
+  var replaced = (0, import_kolmafia353.hellsBellsDemonReplacement)(loc, bits);
   return !(0, import_kolmafia353.isBanished)(replaced) && monsterWants(replaced).length > 0;
 }
-function tune(bonus, demon) {
-  return bellBonuses[bonus] << 3 | bellDemons[demon];
-}
-function demonTakesWantedFight(state2, loc) {
-  return demonOf(state2) !== 0 && replacesWantedMonster(bonusOf(state2), loc);
+function demonTakesWantedFight(loc) {
+  return currentTune().demon !== "nodemon" && replacesWantedMonster(bellState(), loc);
 }
 function chooseTune(loc) {
   var preferred = preferredBonus();
   if (auto_bellDemonsRemaining() <= 0)
-    return bellBonuses[preferred] << 3 | demonOf(bellState());
+    return { bonus: preferred, demon: currentTune().demon };
   var fallback = [
     preferred,
     mainstatBonus(),
-    "All Stats",
-    "1 Fam Exp",
-    "10 Meat"
+    "stats",
+    "familiar",
+    "meat"
   ], harmlessBonus = fallback.find(
     (bonus) => !replacesWantedMonster(bellBonuses[bonus], loc)
   );
-  return harmlessBonus === void 0 ? 0 : auto_wantedDropMonsters(loc).length > 0 ? tune(harmlessBonus, "Refract") : needDemonFood() ? tune(harmlessBonus, "Food") : auto_hellsBellsFreeFightsRemaining() > 0 ? tune(harmlessBonus, "Free") : needDemonBooze() ? tune(harmlessBonus, "Booze") : (0, import_kolmafia353.outfitPieces)("Hellish Leathers").some(possessEquipment) ? !possessEquipment($item`black sunglasses`) && (0, import_kolmafia353.itemAmount)($item`black sunglasses case`) === 0 ? tune(harmlessBonus, "Attentive") : tune(harmlessBonus, "Booze") : tune(harmlessBonus, "Equips");
+  return harmlessBonus === void 0 ? silence : auto_wantedDropMonsters(loc).length > 0 ? { bonus: harmlessBonus, demon: "collector" } : needDemonFood() ? { bonus: harmlessBonus, demon: "abdominous" } : auto_hellsBellsFreeFightsRemaining() > 0 ? { bonus: harmlessBonus, demon: "vibrating" } : needDemonBooze() ? { bonus: harmlessBonus, demon: "boozehound" } : (0, import_kolmafia353.outfitPieces)("Hellish Leathers").some(possessEquipment) ? !possessEquipment($item`black sunglasses`) && (0, import_kolmafia353.itemAmount)($item`black sunglasses case`) === 0 ? { bonus: harmlessBonus, demon: "attentive" } : { bonus: harmlessBonus, demon: "boozehound" } : { bonus: harmlessBonus, demon: "overdressed" };
 }
 function auto_hellsBellsPreAdventure(loc) {
-  auto_haveHellsBells() && (!bellsOnCooldown() && auto_tuneHellsBells(chooseTune(loc)) || auto_bellDemonsRemaining() > 0 && demonTakesWantedFight(bellState(), loc) && auto_tuneHellsBells(0));
+  auto_haveHellsBells() && (!bellsOnCooldown() && auto_tuneHellsBells(chooseTune(loc)) || auto_bellDemonsRemaining() > 0 && demonTakesWantedFight(loc) && auto_tuneHellsBells(silence));
 }
 
 // packages/kolmafia/src/autoscend/iotms/mr2026/interestingCoin.ts
