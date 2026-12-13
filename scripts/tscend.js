@@ -34627,7 +34627,7 @@ function auto_combatDefaultStage2(round_1, enemy, text) {
         }), auto_useCombatAction(_banishAction);
       combat_status_add("banishercheck");
     }
-    if (!combat_status_check("freeruncheck") && combatStatusCanDiscardDrops() && (combat_status_check("swordtrackingstarted") || auto_wantToFreeRun(enemy, (0, import_kolmafia196.myLocation)()) || auto_forceFreeRun(!0) || auto_wantToBanish(enemy, (0, import_kolmafia196.myLocation)()) || auto_wantToBanish$1((0, import_kolmafia196.monsterPhylum)(enemy), (0, import_kolmafia196.myLocation)()) && bofa_exports.habitatMonster() !== enemy || auto_wantToFreeRun(guardee, (0, import_kolmafia196.myLocation)()) || auto_wantToBanish(guardee, (0, import_kolmafia196.myLocation)()))) {
+    if (!combat_status_check("freeruncheck") && combatStatusCanDiscardDrops() && (auto_wantToFreeRun(enemy, (0, import_kolmafia196.myLocation)()) || auto_forceFreeRun(!0) || auto_wantToBanish(enemy, (0, import_kolmafia196.myLocation)()) || auto_wantToBanish$1((0, import_kolmafia196.monsterPhylum)(enemy), (0, import_kolmafia196.myLocation)()) && bofa_exports.habitatMonster() !== enemy || auto_wantToFreeRun(guardee, (0, import_kolmafia196.myLocation)()) || auto_wantToBanish(guardee, (0, import_kolmafia196.myLocation)()))) {
       var _freeRunAction2 = freeRunCombatAction(
         enemy,
         (0, import_kolmafia196.myLocation)(),
