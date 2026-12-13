@@ -1,4 +1,5 @@
 import {
+  cliExecute,
   closetAmount,
   fullnessLimit,
   hellsBellsDemonReplacement,
@@ -13,7 +14,6 @@ import {
   myPrimestat,
   outfitPieces,
   totalTurnsPlayed,
-  visitUrl,
 } from "kolmafia";
 import { $item, $items, $monster, $stat, get, set } from "libram";
 
@@ -37,50 +37,42 @@ import {
   handleTracker,
 } from "../../utils/auto_util";
 
-// Left four bells, leftmost bell is the highest bit
+// Mafia hellsbells command names, hellsBellChoirBells bits
 const bellBonuses = {
-  "Mus Stats": 1,
-  "Mys Stats": 2,
-  "Mox Stats": 3,
-  "All Stats": 4,
-  "10 HP Regen": 5,
-  "10 MP Regen": 6,
-  "5 HP/MP Regen": 7,
-  "10 Meat": 8,
-  "1 Fam Exp": 9,
-  "Passive Physical": 10,
-  "Passive Hot": 11,
-  "Passive Cold": 12,
-  "Passive Spooky": 13,
-  "Passive Stench": 14,
-  "Passive Sleaze": 15,
+  nopassive: "0000",
+  muscle: "0001",
+  mysticality: "0010",
+  moxie: "0011",
+  stats: "0100",
+  hp: "0101",
+  mp: "0110",
+  hpmp: "0111",
+  meat: "1000",
+  familiar: "1001",
+  physical: "1010",
+  hot: "1011",
+  cold: "1100",
+  spooky: "1101",
+  stench: "1110",
+  sleaze: "1111",
 } as const;
 
-// Right three bells, same order
 const bellDemons = {
-  None: 0,
-  Scaler: 1,
-  Free: 2,
-  Refract: 3,
-  Booze: 4,
-  Food: 5,
-  Equips: 6,
-  Attentive: 7,
-} as const;
-
-const bellDemonNames: Record<BellDemon, string> = {
-  None: "None",
-  Scaler: "Knife-faced",
-  Free: "Vibrating",
-  Refract: "collector",
-  Booze: "Boozehound",
-  Food: "Abdominous",
-  Equips: "Overdressed",
-  Attentive: "Attentive",
+  nodemon: "000",
+  knife: "001",
+  vibrating: "010",
+  collector: "011",
+  boozehound: "100",
+  abdominous: "101",
+  overdressed: "110",
+  attentive: "111",
 } as const;
 
 type BellBonus = keyof typeof bellBonuses;
 type BellDemon = keyof typeof bellDemons;
+type BellTune = { bonus: BellBonus; demon: BellDemon };
+
+const silence: BellTune = { bonus: "nopassive", demon: "nodemon" };
 
 function auto_haveHellsBells(): boolean {
   const choir = $item`Hell's Bell Choir`;
@@ -104,65 +96,64 @@ function bellsOnCooldown(): boolean {
   );
 }
 
-function leaveBells(): void {
-  visitUrl("choice.php?pwd&whichchoice=1643&option=2");
+function bellState(): string {
+  return get("hellsBellChoirBells");
 }
 
-function describeBells(value: number): string {
-  if (value === 0) return "Silence";
-
-  const bonus =
-    (Object.keys(bellBonuses) as BellBonus[]).find(
-      (b) => bellBonuses[b] === bonusOf(value),
-    ) ?? "no";
-  const demon: BellDemon =
-    (Object.keys(bellDemons) as BellDemon[]).find(
-      (d) => bellDemons[d] === demonOf(value),
-    ) ?? "None";
-
-  return `${bonus}, ${bellDemonNames[demon]} demon (${demon})`;
+function tuneBits(tune: BellTune): string {
+  return bellBonuses[tune.bonus] + bellDemons[tune.demon];
 }
 
-function bellState(): number {
-  return parseInt(get("hellsBellChoirBells"), 2);
+function currentTune(): BellTune {
+  const bits = bellState();
+
+  return {
+    bonus: (Object.keys(bellBonuses) as BellBonus[]).find(
+      (b) => bellBonuses[b] === bits.slice(0, 4),
+    )!,
+    demon: (Object.keys(bellDemons) as BellDemon[]).find(
+      (d) => bellDemons[d] === bits.slice(4),
+    )!,
+  };
 }
 
-function auto_tuneHellsBells(desiredState: number): boolean {
-  const currentState = bellState();
+function describeBells(tune: BellTune): string {
+  return `${tune.bonus} ${tune.demon}`;
+}
 
-  if (currentState === desiredState) return true;
+function auto_tuneHellsBells(desired: BellTune): boolean {
+  if (bellState() === tuneBits(desired)) return true;
 
   auto_log_info(
-    `Orchestrating the Hell's Bell Choir from ${describeBells(currentState)} to ${describeBells(desiredState)}.`,
+    `Orchestrating the Hell's Bell Choir from ${describeBells(currentTune())} to ${describeBells(desired)}.`,
   );
 
-  visitUrl("campground.php?action=workshed");
-  visitUrl(`choice.php?pwd&whichchoice=1643&option=1&bells=${desiredState}`);
-  leaveBells();
-
-  if (bellState() === desiredState) {
-    // Silencing doesn't start the cooldown
-    if (desiredState !== 0) {
-      set("tscend_hellsBellsLastTuned", totalTurnsPlayed());
-    }
-    handleTracker({
-      tracker: "iotmsUsed",
-      iotm: $item`Hell's Bell Choir`,
-      detail: describeBells(desiredState),
-    });
-    auto_log_info(
-      `Retuned the Hell's Bell Choir to ${describeBells(desiredState)}.`,
-    );
-    return true;
-  }
-
+  cliExecute(`hellsbells ${describeBells(desired)}`);
   const turnsSinceTuned =
     totalTurnsPlayed() - get("tscend_hellsBellsLastTuned");
 
-  // Page doesn't show the turns left on the cooldown
-  set("tscend_hellsBellsLastTuned", totalTurnsPlayed());
+  if (desired !== silence) {
+    // Silencing doesn't start the cooldown?
+    set("tscend_hellsBellsLastTuned", totalTurnsPlayed());
+  }
+
+  if (bellState() === tuneBits(desired)) {
+    handleTracker({
+      tracker: "iotmsUsed",
+      iotm: $item`Hell's Bell Choir`,
+      detail: describeBells(desired),
+    });
+    auto_log_info(`Retuned Hell's Bell Choir to ${describeBells(desired)}.`);
+    return true;
+  }
+
+  const currentTurnsSinceTuned =
+    totalTurnsPlayed() - get("tscend_hellsBellsLastTuned");
+
   auto_log_warning(
-    `Failed to retune the Hell's Bell Choir, it's stuck on ${describeBells(bellState())} ${turnsSinceTuned} turns after the last attempt. Trying again in 30 turns.`,
+    `Failed to retune the Hell's Bell Choir, it's stuck on ${describeBells(currentTune())} ${turnsSinceTuned} turns after the last attempt. Trying again in ${
+      currentTurnsSinceTuned + 30
+    } turns.`,
   );
 
   return false;
@@ -171,19 +162,19 @@ function auto_tuneHellsBells(desiredState: number): boolean {
 function mainstatBonus(): BellBonus {
   switch (myPrimestat()) {
     case $stat`Muscle`:
-      return "Mus Stats";
+      return "muscle";
     case $stat`Mysticality`:
-      return "Mys Stats";
+      return "mysticality";
     default:
-      return "Mox Stats";
+      return "moxie";
   }
 }
 
 function preferredBonus(): BellBonus {
-  if (in_zootomist() && zoo_hasGraftsLeft()) return "1 Fam Exp";
+  if (in_zootomist() && zoo_hasGraftsLeft()) return "familiar";
   if (myLevel() < 13) return mainstatBonus();
 
-  return "All Stats";
+  return "stats";
 }
 
 const demonFood = $items`steak Tartarus, Sheolive bread, Discuit`;
@@ -220,79 +211,65 @@ function needDemonBooze(): boolean {
   );
 }
 
-function bonusOf(state: number): number {
-  return state >> 3;
-}
-
-function demonOf(state: number): number {
-  return state & 7;
-}
-
-function replacesWantedMonster(bonusValue: number, loc: Location): boolean {
+function replacesWantedMonster(bits: string, loc: Location): boolean {
   // Demons don't replace an unnatural monster as per Discord
   if (get("tscend_nextEncounter") !== $monster.none) return false;
 
-  const replaced = hellsBellsDemonReplacement(
-    loc,
-    // Turn it into binary, pad it with 4
-    bonusValue.toString(2).padStart(4, "0"),
-  );
+  const replaced = hellsBellsDemonReplacement(loc, bits);
 
   // Demon can't replace banished monsters
   return !isBanished(replaced) && monsterWants(replaced).length > 0;
 }
 
-function tune(bonus: BellBonus, demon: BellDemon): number {
-  return (bellBonuses[bonus] << 3) | bellDemons[demon];
-}
-
 // Check if the demons are going to replace a wanted monster
-function demonTakesWantedFight(state: number, loc: Location): boolean {
-  return demonOf(state) !== 0 && replacesWantedMonster(bonusOf(state), loc);
+function demonTakesWantedFight(loc: Location): boolean {
+  return (
+    currentTune().demon !== "nodemon" && replacesWantedMonster(bellState(), loc)
+  );
 }
 
-function chooseTune(loc: Location): number {
+function chooseTune(loc: Location): BellTune {
   const preferred: BellBonus = preferredBonus();
 
-  // Buff still works once demons run out of warm bodies
+  // It doesn't really matter what we set it to, but we can't fight anymore demons
   if (auto_bellDemonsRemaining() <= 0) {
-    return (bellBonuses[preferred] << 3) | demonOf(bellState());
+    return { bonus: preferred, demon: currentTune().demon };
   }
 
   const fallback: BellBonus[] = [
     preferred,
     mainstatBonus(),
-    "All Stats",
-    "1 Fam Exp",
-    "10 Meat",
+    "stats",
+    "familiar",
+    "meat",
   ];
   // If we can't source a good bell bonus here
   const harmlessBonus = fallback.find(
     (bonus) => !replacesWantedMonster(bellBonuses[bonus], loc),
   );
 
-  if (harmlessBonus === undefined) return 0;
+  if (harmlessBonus === undefined) return silence;
   // A refraction-like
   if (auto_wantedDropMonsters(loc).length > 0) {
-    return tune(harmlessBonus, "Refract");
+    return { bonus: harmlessBonus, demon: "collector" };
   }
-  if (needDemonFood()) return tune(harmlessBonus, "Food");
+  if (needDemonFood()) return { bonus: harmlessBonus, demon: "abdominous" };
   if (auto_hellsBellsFreeFightsRemaining() > 0) {
-    return tune(harmlessBonus, "Free");
+    return { bonus: harmlessBonus, demon: "vibrating" };
   }
-  if (needDemonBooze()) return tune(harmlessBonus, "Booze");
+  if (needDemonBooze()) return { bonus: harmlessBonus, demon: "boozehound" };
   if (!outfitPieces("Hellish Leathers").some(possessEquipment)) {
-    return tune(harmlessBonus, "Equips");
+    return { bonus: harmlessBonus, demon: "overdressed" };
   }
   // A last resort, farm up sunglasses if we don't own a case. I'm not really thinking hard.
   if (
     !possessEquipment($item`black sunglasses`) &&
     itemAmount($item`black sunglasses case`) === 0
   ) {
-    return tune(harmlessBonus, "Attentive");
+    return { bonus: harmlessBonus, demon: "attentive" };
   }
 
-  return tune(harmlessBonus, "Booze");
+  return { bonus: harmlessBonus, demon: "boozehound" };
 }
 
 export function auto_hellsBellsPreAdventure(loc: Location): void {
@@ -302,10 +279,7 @@ export function auto_hellsBellsPreAdventure(loc: Location): void {
   if (!bellsOnCooldown() && auto_tuneHellsBells(chooseTune(loc))) return;
 
   // Only silencing is allowed during the cooldown
-  if (
-    auto_bellDemonsRemaining() > 0 &&
-    demonTakesWantedFight(bellState(), loc)
-  ) {
-    auto_tuneHellsBells(0);
+  if (auto_bellDemonsRemaining() > 0 && demonTakesWantedFight(loc)) {
+    auto_tuneHellsBells(silence);
   }
 }
