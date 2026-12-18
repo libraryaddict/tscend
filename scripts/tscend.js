@@ -53086,10 +53086,11 @@ function needDemonBooze() {
   var cap = Math.max((0, import_kolmafia353.inebrietyLimit)(), isActuallyEd() ? 5 : 14), reserved = reservedOrganSpace("drink", demonBooze, cap);
   return heldOrganSize(demonBooze) < cap - reserved - Math.min(cap, (0, import_kolmafia353.myInebriety)());
 }
+var killProgressZones = $locations`The Battlefield (Frat Uniform), The Battlefield (Hippy Uniform), The Defiled Alcove, The Defiled Cranny, The Defiled Niche, The Defiled Nook, The Black Forest, Oil Peak, A-Boo Peak, The Themthar Hills`;
 function replacesWantedMonster(bits, loc) {
   if (get4("tscend_nextEncounter") !== $monster.none) return !1;
   var replaced = (0, import_kolmafia353.hellsBellsDemonReplacement)(loc, bits);
-  return !(0, import_kolmafia353.isBanished)(replaced) && monsterWants(replaced).length > 0;
+  return replaced === $monster.none || (0, import_kolmafia353.isBanished)(replaced) ? !1 : killProgressZones.includes(loc) || monsterWants(replaced).length > 0;
 }
 function demonTakesWantedFight(loc) {
   return currentTune().demon !== "nodemon" && replacesWantedMonster(bellState(), loc);
