@@ -15,7 +15,7 @@ import {
   outfitPieces,
   totalTurnsPlayed,
 } from "kolmafia";
-import { $item, $items, $monster, $stat, get, set } from "libram";
+import { $item, $items, $locations, $monster, $stat, get, set } from "libram";
 
 import {
   auto_canDrink,
@@ -211,6 +211,8 @@ function needDemonBooze(): boolean {
   );
 }
 
+const killProgressZones = $locations`The Battlefield (Frat Uniform), The Battlefield (Hippy Uniform), The Defiled Alcove, The Defiled Cranny, The Defiled Niche, The Defiled Nook, The Black Forest, Oil Peak, A-Boo Peak, The Themthar Hills`;
+
 function replacesWantedMonster(bits: string, loc: Location): boolean {
   // Demons don't replace an unnatural monster as per Discord
   if (get("tscend_nextEncounter") !== $monster.none) return false;
@@ -218,7 +220,9 @@ function replacesWantedMonster(bits: string, loc: Location): boolean {
   const replaced = hellsBellsDemonReplacement(loc, bits);
 
   // Demon can't replace banished monsters
-  return !isBanished(replaced) && monsterWants(replaced).length > 0;
+  if (replaced === $monster.none || isBanished(replaced)) return false;
+
+  return killProgressZones.includes(loc) || monsterWants(replaced).length > 0;
 }
 
 // Check if the demons are going to replace a wanted monster
