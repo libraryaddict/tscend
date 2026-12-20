@@ -23,6 +23,7 @@ import {
   Location,
   meatDropModifier,
   Modifier,
+  mpCost,
   myAscensions,
   myBasestat,
   myBuffedstat,
@@ -32,6 +33,7 @@ import {
   myHp,
   myLevel,
   myMaxhp,
+  myMaxmp,
   myPrimestat,
   numericModifier,
   propertyExists,
@@ -1433,6 +1435,15 @@ function L13_towerNSTowerSkin(): boolean {
       useSkill(sk);
       damage += 1;
     }
+  }
+  if (
+    myMaxmp() >= 300 &&
+    damage < 13 &&
+    auto_have_skill($skill`Envy Enthusiast`) &&
+    acquireMP(mpCost($skill`Envy Enthusiast`))
+  ) {
+    useSkill($skill`Envy Enthusiast`);
+    if (haveEffect($effect`Envious Spirits`) > 0) damage += 1;
   }
   // Skills took care of cold and spooky damage, hot plate can take care of hot (and sting), guaranteed from level 6
   if (availableAmount($item`hot plate`) > 0 && canEquip($item`hot plate`)) {

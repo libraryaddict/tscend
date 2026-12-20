@@ -531,6 +531,9 @@ _tscend_leprecondoDoneWith:
   type: string
 _tscend_lobsterChoice:
   type: int
+_tscend_lustEnthusiastUsed:
+  type: boolean
+  default: false
 _tscend_nc772_directive:
   type: int
 _tscend_organSpace:

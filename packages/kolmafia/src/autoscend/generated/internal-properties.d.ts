@@ -15,6 +15,7 @@ type BooleanProperty =
   | "_tscend_gnomeArenaVisited"
   | "_tscend_ignoreRestoreFailureToday"
   | "_tscend_kgbSetup"
+  | "_tscend_lustEnthusiastUsed"
   | "_tscend_portscanPending"
   | "_tscend_preferChestMimic"
   | "_tscend_preferSwordFam"

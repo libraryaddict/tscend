@@ -888,6 +888,20 @@ export function auto_combatDefaultStage2(
         "freekills",
       );
     }
+
+    if (
+      auto_canUse($skill`Wrath Enthusiast`) &&
+      haveEffect($effect`Everything Looks Red`) === 0 &&
+      !reserveFreekills
+    ) {
+      loopHandlerDelayAll();
+      return killTracker(
+        auto_useSkill($skill`Wrath Enthusiast`),
+        enemy,
+        $skill`Wrath Enthusiast`.toString(),
+        "freekills",
+      );
+    }
   } // instakills
   //wearing [retro superhero cape] iotm set to vampire slicer mode instakills Undead and reduces evilness in Cyrpt zones.
   if (auto_canUse($skill`Slay the Dead`) && enemy.phylum === $phylum`undead`) {

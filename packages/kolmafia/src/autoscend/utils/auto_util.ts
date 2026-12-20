@@ -2041,8 +2041,9 @@ export function freeKillSources(): number {
   // Fire the Jokester's Gun: Equipment
   // Breathitin outdoor fights: Campground
   // Sweat Bullets: Equipment
+  // Wrath Enthusiast: Skill
   let count_1: number = 0;
-  for (const sk of $skills`Lightning Strike, Shattering Punch, Gingerbread Mob Hit, Free-For-All`) {
+  for (const sk of $skills`Lightning Strike, Shattering Punch, Gingerbread Mob Hit, Free-For-All, Wrath Enthusiast`) {
     if (auto_have_skill(sk)) {
       count_1 += 1;
       continue;
@@ -2265,6 +2266,7 @@ export function copySources(): number {
   // Look at auto_util.ash: summonMonster
   // Summons (Calculate the Universe, Cargo Shorts and Burly Bodyguard in AG are all overly specialised)
   // Rain Man: Skill
+  // Lust Enthusiast: Skill
   // Time-Spinner: Item
   // Spooky Putty sheet: Item
   // 4-d camera: Item
@@ -2276,7 +2278,7 @@ export function copySources(): number {
   // Wishing: Item
 
   let count_1: number = 0;
-  for (const sk of $skills`Macrometeorite, Recall Facts: Monster Habitats, Digitize, Club 'Em Into Next Week, Rain Man`) {
+  for (const sk of $skills`Macrometeorite, Recall Facts: Monster Habitats, Digitize, Club 'Em Into Next Week, Rain Man, Lust Enthusiast`) {
     if (auto_have_skill(sk)) {
       count_1 += 1;
       continue;
@@ -3470,6 +3472,35 @@ export function summonMonster(
   return summonMonsterCount(mon, speculative) > 0;
 }
 
+function lustEnthusiastSummon(mon: Monster, speculative: boolean): boolean {
+  if (
+    !auto_have_skill($skill`Lust Enthusiast`) ||
+    get("_tscend_lustEnthusiastUsed") ||
+    get("lastCopyableMonster") !== mon
+  ) {
+    return false;
+  }
+  if (speculative) return true;
+
+  auto_log_info(`Lust Enthusiast will summon: ${mon}`, "blue");
+  set("_tscend_lustEnthusiastUsed", true);
+
+  if (
+    !autoAdvBypass$1(
+      `runskillz.php?action=Skillz&whichskill=${$skill`Lust Enthusiast`.id}&quantity=1&targetplayer=${myId()}&pwd`,
+    )
+  ) {
+    return false;
+  }
+
+  handleTracker({
+    tracker: "summons",
+    monster: mon,
+    source: $skill`Lust Enthusiast`.toString(),
+  });
+  return true;
+}
+
 export function summonMonsterCount(
   mon: Monster,
   speculative: boolean = true,
@@ -3542,6 +3573,14 @@ export function summonMonsterCount(
   if (rainManSummon(mon, speculative)) {
     auto_log_debug(
       `${speculative ? "Can" : "Did"} summon ${mon} via rain man`,
+      "blue",
+    );
+    summonSources++;
+    if (!speculative) return summonSources;
+  }
+  if (lustEnthusiastSummon(mon, speculative)) {
+    auto_log_debug(
+      `${speculative ? "Can" : "Did"} summon ${mon} via Lust Enthusiast`,
       "blue",
     );
     summonSources++;
