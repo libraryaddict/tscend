@@ -161,8 +161,6 @@ type FloatProperty =
   | "tscend_mpAutoRecoveryTarget";
 
 type IntProperty =
-  | "_hellsBellChoirDemonsDefeated"
-  | "_legendaryAcornsUsed"
   | "_tscend_awkwardBeatenUp"
   | "_tscend_bat_bloodBank"
   | "_tscend_bondLevel"
@@ -187,7 +185,6 @@ type IntProperty =
   | "_tscend_smutOrcBaseMLCalced"
   | "_tscend_smutOrcColdLevel"
   | "_tscend_witchessBattles"
-  | "_vibratingDemonsDefeated"
   | "choiceAdventure1003"
   | "tscend_aboopending"
   | "tscend_aosolLastSkill"

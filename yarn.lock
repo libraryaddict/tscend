@@ -3115,10 +3115,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"kolmafia@npm:5.29520.0":
-  version: 5.29520.0
-  resolution: "kolmafia@npm:5.29520.0"
-  checksum: 10c0/0437748acc0ae097b84d0b1c0648b00f7e7e154402692b6d32d98740a4bc5d5455459911e8690deb005233f77adb0f3bcdf8e6e052bd32c6cd3616e9f5e4e545
+"kolmafia@npm:5.29532.0":
+  version: 5.29532.0
+  resolution: "kolmafia@npm:5.29532.0"
+  checksum: 10c0/7a27653fe772b8d25db840ca6bdaa77bef32b538d485fec79ceff15a7a932ce93ffa4957f24f772523c8f99b2771daece615f41d1ccb6b267e3b156c016c27c8
   languageName: node
   linkType: hard
 
@@ -3156,15 +3156,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"libram@npm:0.11.37":
-  version: 0.11.37
-  resolution: "libram@npm:0.11.37"
+"libram@npm:0.11.45":
+  version: 0.11.45
+  resolution: "libram@npm:0.11.45"
   dependencies:
     core-js: "npm:^3.47.0"
     entities: "npm:^7.0.0"
   peerDependencies:
     kolmafia: ^5.29250.0
-  checksum: 10c0/4c35a1dbbd250b8adec07b2b746aa085bc206f58ebb0a1245f0dddc7643e659f41ea142b157ffc7ed86a9847fb8827600dfabe2b12c928eba6445e819db3aa9d
+  checksum: 10c0/8091baef70d97033a0cfd78fe3a913554dc97d47a7249400a1b84630f2f7ce5e69ccd0d59153154c1cc7cd35ec5af348db24d445cbe7589a34c70adcc8e49421
   languageName: node
   linkType: hard
 

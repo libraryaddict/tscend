@@ -18,7 +18,8 @@ type LibramPropertyTypes = Record<
   | "familiarProperties"
   | "statProperties"
   | "phylumProperties"
-  | "itemProperties",
+  | "itemProperties"
+  | "questProperties",
   readonly string[]
 >;
 
@@ -44,6 +45,7 @@ const libramKnownProperties = new Set<string>([
   ...propertyTypes.statProperties,
   ...propertyTypes.phylumProperties,
   ...propertyTypes.itemProperties,
+  ...propertyTypes.questProperties,
 ]);
 
 // KoLmafia creates these dynamically per choice adventure, so they can't be enumerated.
@@ -109,6 +111,10 @@ const libramPropertyCategories = new Map<string, string>([
     "string",
   ]),
   ...propertyTypes.numericOrStringProperties.map((name): [string, string] => [
+    name,
+    "string",
+  ]),
+  ...propertyTypes.questProperties.map((name): [string, string] => [
     name,
     "string",
   ]),
